@@ -1,0 +1,17 @@
+# Archivos de compilación
+target/
+
+# Configuración local con la contraseña de la base de datos
+config/db.properties
+
+# Copia local de la versión anterior (no forma parte del proyecto)
+_version_anterior/
+
+# Archivos de los IDE
+.idea/
+*.iml
+.vscode/
+nbproject/
+.settings/
+.classpath
+.project
