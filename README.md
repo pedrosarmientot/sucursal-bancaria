@@ -20,7 +20,8 @@ src/main/java/banco/turnos/
 └── interfaz/      ventana principal, vista de colas y pantalla de sala (Swing)
 src/test/java/     pruebas JUnit
 db/                scripts SQL: creación, datos de prueba y consultas
-docs/              casos de uso, diseño, base de datos, casos de prueba y guía de Enterprise Architect
+docs/              casos de uso, diseño, base de datos y casos de prueba (con los diagramas en PNG)
+ea/                proyecto de Enterprise Architect con todos los diagramas
 ```
 
 ## Documentación
@@ -29,7 +30,7 @@ docs/              casos de uso, diseño, base de datos, casos de prueba y guía
 2. [Diseño: diagrama de clases y de secuencia](docs/2_diseno.md)
 3. [Base de datos: diagrama ER, modelo físico y consultas](docs/3_base_de_datos.md)
 4. [Casos de prueba](docs/4_casos_de_prueba.md)
-5. [Cómo pasar los diagramas a Enterprise Architect](docs/5_enterprise_architect.md)
+5. [Proyecto de Enterprise Architect](docs/5_enterprise_architect.md) (`ea/SucursalBancaria.eap`)
 
 ## Cómo ejecutarlo
 

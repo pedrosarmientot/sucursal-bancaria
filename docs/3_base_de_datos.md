@@ -7,38 +7,9 @@ Scripts (ejecutar en este orden):
 
 ## Diagrama entidad-relación
 
-```mermaid
-erDiagram
-    TRAMITE ||--o{ TURNO : "clasifica"
-    VENTANILLA |o--o{ TURNO : "atiende"
-    CAJERO |o--o| VENTANILLA : "trabaja en"
-    VENTANILLA }o--o{ TRAMITE : "atiende (ventanilla_tramite)"
+![Diagrama entidad-relación](diagramas/4_entidad_relacion.png)
 
-    TRAMITE {
-        string codigo PK
-        string nombre
-        string prefijo
-        int minutos_estimados
-    }
-    CAJERO {
-        string codigo PK
-        string nombre
-    }
-    VENTANILLA {
-        int numero PK
-        boolean abierta
-    }
-    TURNO {
-        int id PK
-        date fecha
-        int numero
-        time hora_emision
-        time hora_llamada
-        time hora_fin
-        string estado
-        int llamadas
-    }
-```
+Notación de Chen: rectángulo = entidad, elipse = atributo («(PK)» marca la clave), rombo = relación. El número junto a cada entidad es la cardinalidad.
 
 - Un trámite tiene muchos turnos; cada turno es de un solo trámite.
 - Una ventanilla atiende muchos turnos a lo largo del día. Un turno en espera todavía no tiene ventanilla.
@@ -47,47 +18,7 @@ erDiagram
 
 ## Modelo de datos físico (PostgreSQL)
 
-```mermaid
-erDiagram
-    tramite ||--o{ turno : "fk codigo_tramite"
-    tramite ||--o{ ventanilla_tramite : "fk codigo_tramite"
-    ventanilla ||--o{ ventanilla_tramite : "fk numero_ventanilla"
-    ventanilla |o--o{ turno : "fk numero_ventanilla"
-    cajero |o--o| ventanilla : "fk codigo_cajero"
-
-    tramite {
-        VARCHAR(3) codigo PK
-        VARCHAR(60) nombre UK "NOT NULL"
-        CHAR(1) prefijo UK "CHECK D, P, T, C"
-        INTEGER minutos_estimados "CHECK > 0"
-        INTEGER orden "NOT NULL"
-    }
-    cajero {
-        VARCHAR(10) codigo PK
-        VARCHAR(80) nombre "NOT NULL"
-    }
-    ventanilla {
-        INTEGER numero PK "CHECK 1..5"
-        VARCHAR(10) codigo_cajero FK,UK
-        BOOLEAN abierta "NOT NULL"
-    }
-    ventanilla_tramite {
-        INTEGER numero_ventanilla PK,FK
-        VARCHAR(3) codigo_tramite PK,FK
-    }
-    turno {
-        SERIAL id PK
-        DATE fecha "NOT NULL"
-        VARCHAR(3) codigo_tramite FK "NOT NULL"
-        INTEGER numero "CHECK 1..999"
-        TIME hora_emision "NOT NULL"
-        TIME hora_llamada
-        TIME hora_fin
-        INTEGER numero_ventanilla FK
-        VARCHAR(15) estado "CHECK"
-        INTEGER llamadas "CHECK 0..2"
-    }
-```
+![Modelo de datos físico](diagramas/5_modelo_fisico.png)
 
 El código del turno (por ejemplo P-014) **no se guarda**: se forma con el prefijo del trámite y el número. Así no se repite información (tercera forma normal).
 

@@ -1,27 +1,33 @@
-# 5. Cómo pasar los diagramas a Enterprise Architect
+# 5. Proyecto de Enterprise Architect
 
-Los diagramas de esta carpeta están escritos en Mermaid para poder verlos en GitHub. Para la entrega hay que dibujarlos en Enterprise Architect (EA).
+Los diagramas ya están hechos en Enterprise Architect. Abre el archivo [`ea/SucursalBancaria.eap`](../ea/SucursalBancaria.eap) con EA 13.5 o una versión posterior.
 
-## 1. Diagrama de casos de uso
-1. Crea un paquete «Requisitos» y dentro un diagrama *Use Case*.
-2. Añade los 3 actores y los 9 casos de uso de [1_casos_de_uso.md](1_casos_de_uso.md).
-3. Une los actores con sus casos de uso (*Association*). Añade las relaciones *Include* y *Extend* igual que en el diagrama.
-4. En el caso de uso «Llamar al siguiente cliente», pega la descripción en la pestaña *Notes* o *Scenarios*.
+## Contenido del proyecto
 
-## 2. Diagrama de clases
-1. La forma más fácil de que coincida con el código: *Develop → Source Code → Import Source Directory*. Elige **Java** y la carpeta `src/main/java`. EA crea las clases automáticamente.
-2. Crea un diagrama de clases y arrastra las clases que aparecen en [2_diseno.md](2_diseno.md).
-3. Pon los estereotipos: «boundary» a las clases de interfaz, «control» a `GestorTurnos` y «entity» a las del modelo.
+```
+Sucursal Bancaria - Equipo 07
+├── 1. Modelo de requisitos
+│   └── Diagrama de casos de uso      (actores, casos de uso, «include» y «extend»)
+├── 2. Diseño - CU Llamar al siguiente cliente
+│   ├── interfaz / servicio / modelo / estructuras / datos   (las clases, una carpeta por capa)
+│   ├── Diagrama de clases
+│   └── Interacción Llamar al siguiente cliente
+│       └── Diagrama de secuencia
+└── 3. Diseño de la base de datos
+    ├── Modelo conceptual
+    │   └── Diagrama entidad-relación  (notación de Chen)
+    └── Modelo físico PostgreSQL
+        └── Modelo de datos físico     (tablas, columnas, PK, FK, UNIQUE y CHECK)
+```
 
-## 3. Diagrama de secuencia
-1. Crea un diagrama *Sequence* y arrastra las clases como líneas de vida: Cajero (actor), VentanaPrincipal, GestorTurnos, Ventanilla, ColaEnlazada, Turno, TurnoDAO y PostgreSQL.
-2. Dibuja los mensajes en el orden de [2_diseno.md](2_diseno.md). Al crear cada mensaje, EA deja elegir la operación real de la clase.
-3. Añade los fragmentos *alt* (validaciones y error de la base de datos) y *loop* (recorrido de los trámites).
+- La descripción expandida del caso de uso «Llamar al siguiente cliente» está en las **notas** del caso de uso: selecciónalo y mira la ventana *Notes*.
+- Las clases tienen los mismos atributos y métodos que el código de `src/main/java`.
+- Las tablas del modelo físico tienen como base de datos PostgreSQL. Desde EA se puede generar el DDL con *Database Engineering → Generate DDL* y compararlo con `db/01_crear_bd.sql`.
 
-## 4. Base de datos
-1. **Diagrama ER:** crea un diagrama *Entity Relationship* con las entidades y las relaciones de [3_base_de_datos.md](3_base_de_datos.md).
-2. **Modelo físico:** ejecuta `db/01_crear_bd.sql` en PostgreSQL. En EA usa *Develop → Data Modeling → Import DB Schema from ODBC*. Necesitas instalar el driver *psqlODBC* y crear un origen de datos ODBC que apunte a la base `sucursal_bancaria`. EA importa las tablas con sus claves.
-3. Para las consultas, añade una nota en el diagrama con cada consulta de `db/03_consultas.sql` y lo que responde.
+## Imágenes
 
-## 5. Pruebas
-En la clase `GestorTurnos` (o en el caso de uso), abre la pestaña *Testing* y añade los casos de [4_casos_de_prueba.md](4_casos_de_prueba.md) con su entrada, resultado esperado y resultado obtenido.
+Las imágenes de `docs/diagramas/*.png` se exportaron desde este proyecto. Si cambias un diagrama en EA, vuelve a exportarlo así: abre el diagrama, menú *Diagram → Save Image to File*, y guárdalo con el mismo nombre en `docs/diagramas`.
+
+## Nota sobre el diagrama entidad-relación
+
+Las relaciones (rombos) se dibujaron con el rombo estándar de EA. El de la caja de herramientas ERD de EA 13.5 no une bien las líneas cuando el diagrama se genera automáticamente. Si tu profesor pide los elementos ERD exactos, cambia cada rombo desde la caja de herramientas *Entity Relationship*: no hay que mover nada más.

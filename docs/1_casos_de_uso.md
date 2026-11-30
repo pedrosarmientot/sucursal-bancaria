@@ -12,35 +12,7 @@ El cliente no usa el sistema directamente: recibe su número del recepcionista y
 
 ## Diagrama de casos de uso
 
-```mermaid
-flowchart LR
-    REC["«actor»<br/>Recepcionista"]
-    CAJ["«actor»<br/>Cajero"]
-    GER["«actor»<br/>Gerente"]
-
-    subgraph SIS["Sistema de turnos"]
-        CU1(["Solicitar turno"])
-        CU2(["Calcular tiempo<br/>estimado de espera"])
-        CU3(["Llamar al siguiente cliente"])
-        CU4(["Mostrar turno en<br/>pantalla de sala"])
-        CU5(["Volver a llamar"])
-        CU6(["Marcar no presentado"])
-        CU7(["Registrar fin de atención"])
-        CU8(["Configurar ventanillas"])
-        CU9(["Consultar tiempos promedio"])
-    end
-
-    REC --- CU1
-    CAJ --- CU3
-    CAJ --- CU7
-    GER --- CU8
-    GER --- CU9
-
-    CU1 -.->|"«include»"| CU2
-    CU3 -.->|"«include»"| CU4
-    CU5 -.->|"«extend»"| CU3
-    CU6 -.->|"«extend»"| CU5
-```
+![Diagrama de casos de uso](diagramas/1_casos_de_uso.png)
 
 - **«include»:** al solicitar un turno siempre se calcula el tiempo estimado de espera. Al llamar a un cliente, el turno siempre aparece en la pantalla de sala.
 - **«extend»:** «Volver a llamar» solo ocurre si el cliente no acude a la primera llamada. «Marcar no presentado» solo ocurre si tampoco acude a la segunda.
