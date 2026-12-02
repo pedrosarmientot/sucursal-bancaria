@@ -20,21 +20,14 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 
-/**
- * Ventana principal. Arriba están las pestañas de trabajo y abajo, siempre visible,
- * la vista administrativa que dibuja las colas.
- */
 public class VentanaPrincipal extends JFrame {
-
     private final GestorTurnos gestor;
     private final PantallaSala sala;
     private final PanelColas panelColas;
 
-    // pestaña Recepción
     private final JButton[] botonesTramite;
     private final JLabel lblTurnoEntregado = new JLabel("Pulse el trámite que pide el cliente.");
 
-    // pestaña Ventanillas
     private final JLabel[] lblVentanillas = new JLabel[Ventanilla.CANTIDAD];
 
     public VentanaPrincipal(GestorTurnos gestor, PantallaSala sala, String titulo) {
@@ -57,17 +50,14 @@ public class VentanaPrincipal extends JFrame {
         division.setDividerLocation(330);
         add(division);
 
-        // cada vez que el gestor cambia algo, se actualiza la pantalla
         gestor.setAlCambiar(this::actualizar);
-        // cada 30 segundos se actualizan los minutos de espera
+
         new Timer(30000, e -> actualizar()).start();
 
         actualizar();
         setSize(1250, 860);
         setLocationRelativeTo(null);
     }
-
-    // ------------------------------------------------------------------ Recepción
 
     private JPanel crearPanelRecepcion(Tramite[] tramites) {
         JPanel botones = new JPanel(new GridLayout(2, 2, 10, 10));
@@ -101,8 +91,6 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    // ------------------------------------------------------------------ Ventanillas
-
     private JPanel crearPanelVentanillas() {
         JPanel panel = new JPanel(new GridLayout(Ventanilla.CANTIDAD, 1, 5, 5));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -132,7 +120,6 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /** Ejecuta una acción y, si hay un error, lo muestra con un mensaje claro. */
     private void ejecutar(Runnable accion) {
         try {
             accion.run();
@@ -145,8 +132,6 @@ public class VentanaPrincipal extends JFrame {
         JOptionPane.showMessageDialog(this, e.getMessage(), "No se pudo realizar la operación",
                 JOptionPane.WARNING_MESSAGE);
     }
-
-    // ------------------------------------------------------------------ Actualizar
 
     private void actualizar() {
         Tramite[] tramites = gestor.getTramites();

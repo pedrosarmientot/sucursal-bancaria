@@ -4,23 +4,18 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/**
- * Turno que recibe un cliente. Su código es el prefijo del trámite más el número
- * con tres cifras, por ejemplo P-014.
- */
 public class Turno {
-
     public static final int NUMERO_MAXIMO = 999;
     public static final int MAXIMO_LLAMADAS = 2;
 
-    private int id;                // lo asigna la base de datos
+    private int id;
     private Tramite tramite;
     private LocalDate fecha;
     private int numero;
     private LocalTime horaEmision;
     private LocalTime horaLlamada;
     private LocalTime horaFin;
-    private int ventanilla;        // 0 mientras no ha sido llamado
+    private int ventanilla;
     private EstadoTurno estado;
     private int llamadas;
 
@@ -35,7 +30,6 @@ public class Turno {
         this.estado = EstadoTurno.EN_ESPERA;
     }
 
-    /** Devuelve una copia del turno (se modifica la copia y solo se usa si se guardó en la BD). */
     public Turno copia() {
         Turno c = new Turno(tramite, fecha, numero, horaEmision);
         c.id = id;
@@ -47,7 +41,6 @@ public class Turno {
         return c;
     }
 
-    /** Primera llamada desde una ventanilla: el turno pasa a «en atención». */
     public void llamar(int numeroVentanilla, LocalTime hora) {
         if (estado != EstadoTurno.EN_ESPERA) {
             throw new IllegalStateException("El turno " + getCodigo() + " no está en espera.");
@@ -58,7 +51,6 @@ public class Turno {
         llamadas = 1;
     }
 
-    /** Segunda llamada, cuando el cliente no acudió a la primera. */
     public void volverALlamar() {
         if (llamadas >= MAXIMO_LLAMADAS) {
             throw new IllegalStateException("Ya se llamó dos veces al turno " + getCodigo()
@@ -67,7 +59,6 @@ public class Turno {
         llamadas++;
     }
 
-    /** El cliente no acudió tras dos llamadas. Este estado no se puede deshacer. */
     public void marcarNoPresentado() {
         if (llamadas < MAXIMO_LLAMADAS) {
             throw new IllegalStateException("Debe llamar dos veces al turno " + getCodigo()
@@ -76,13 +67,11 @@ public class Turno {
         estado = EstadoTurno.NO_SE_PRESENTO;
     }
 
-    /** El cajero terminó de atender al cliente. */
     public void finalizar(LocalTime hora) {
         horaFin = hora;
         estado = EstadoTurno.ATENDIDO;
     }
 
-    /** Minutos que lleva esperando (o que esperó hasta que lo llamaron). */
     public long minutosEsperando(LocalTime ahora) {
         LocalTime hasta = (horaLlamada != null) ? horaLlamada : ahora;
         return Math.max(0, Duration.between(horaEmision, hasta).toMinutes());
@@ -136,7 +125,6 @@ public class Turno {
         return llamadas;
     }
 
-    /** Se usa al leer un turno de la base de datos. */
     public void cargarDatos(int id, LocalTime horaLlamada, LocalTime horaFin, int ventanilla,
                             EstadoTurno estado, int llamadas) {
         this.id = id;

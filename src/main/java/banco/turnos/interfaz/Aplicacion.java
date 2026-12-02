@@ -6,9 +6,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import java.time.LocalTime;
 
-/** Punto de entrada de la aplicación. */
 public class Aplicacion {
-
     public static void main(String[] args) {
         SwingUtilities.invokeLater(Aplicacion::iniciar);
     }

@@ -1,8 +1,6 @@
 package banco.turnos.modelo;
 
-/** Cajero de la sucursal, identificado por un código y su nombre. */
 public class Cajero {
-
     private String codigo;
     private String nombre;
 

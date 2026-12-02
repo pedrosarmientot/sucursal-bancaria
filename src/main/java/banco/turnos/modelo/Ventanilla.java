@@ -1,11 +1,6 @@
 package banco.turnos.modelo;
 
-/**
- * Ventanilla de atención. El gerente fija cada día su cajero, los trámites que
- * atiende y si está abierta. Atiende a un solo cliente a la vez (turnoActual).
- */
 public class Ventanilla {
-
     public static final int CANTIDAD = 5;
 
     private int numero;
@@ -18,7 +13,6 @@ public class Ventanilla {
         this.numero = numero;
     }
 
-    /** Indica si la ventanilla atiende el trámite (se compara por código). */
     public boolean atiende(Tramite tramite) {
         for (Tramite t : tramites) {
             if (t.getCodigo().equals(tramite.getCodigo())) {
@@ -32,7 +26,6 @@ public class Ventanilla {
         return turnoActual == null;
     }
 
-    /** Nombres de los trámites separados por comas, para los mensajes. */
     public String nombresDeTramites() {
         String texto = "";
         for (int i = 0; i < tramites.length; i++) {

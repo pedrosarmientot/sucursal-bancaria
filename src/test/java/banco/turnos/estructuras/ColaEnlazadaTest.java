@@ -8,11 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pruebas de la cola enlazada: estructura vacía, con un elemento y con varios. */
 class ColaEnlazadaTest {
-
-    // ---------------- Estructura vacía ----------------
-
     @Test
     void colaNuevaEstaVacia() {
         ColaEnlazada<String> cola = new ColaEnlazada<>();
@@ -40,8 +36,6 @@ class ColaEnlazadaTest {
         assertTrue(cola.estaVacia());
     }
 
-    // ---------------- Un solo elemento ----------------
-
     @Test
     void conUnElementoTamanoEsUno() {
         ColaEnlazada<String> cola = new ColaEnlazada<>();
@@ -66,12 +60,9 @@ class ColaEnlazadaTest {
         assertEquals("P-014", cola.desencolar());
         assertTrue(cola.estaVacia());
         assertEquals(0, cola.tamano());
-        // se puede volver a usar
         cola.encolar("T-005");
         assertEquals("T-005", cola.frente());
     }
-
-    // ---------------- Varios elementos ----------------
 
     @Test
     void respetaElOrdenDeLlegada() {

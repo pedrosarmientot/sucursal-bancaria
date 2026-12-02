@@ -8,13 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
-/** Reporte del gerente: tiempo promedio de espera y de atención por trámite. */
 public class ReporteDAO {
-
-    /**
-     * Cada fila tiene: trámite, atendidos, no presentados, espera promedio (min), atención promedio (min).
-     * Es la consulta C1 de db/03_consultas.sql con el período como parámetro.
-     */
     public Object[][] tiemposPromedio(LocalDate desde, LocalDate hasta) {
         String sql = "SELECT t.nombre, "
                 + " COUNT(*) FILTER (WHERE u.estado = 'ATENDIDO') AS atendidos, "

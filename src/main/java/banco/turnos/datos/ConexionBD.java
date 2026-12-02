@@ -7,13 +7,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Abre conexiones con PostgreSQL. Los datos de conexión NO están en el código:
- * se leen de las variables de entorno BANCO_DB_URL, BANCO_DB_USUARIO y BANCO_DB_CONTRASENA
- * o, si no existen, del archivo config/db.properties (que no se sube al repositorio).
- */
 public class ConexionBD {
-
     private static final String ARCHIVO = "config/db.properties";
 
     public static Connection conectar() throws SQLException {

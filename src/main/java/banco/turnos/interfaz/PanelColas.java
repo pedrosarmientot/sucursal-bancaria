@@ -11,13 +11,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.time.LocalTime;
 
-/**
- * Vista administrativa: dibuja cada cola de izquierda (frente) a derecha (final),
- * con flechas entre los nodos. A la derecha están las ventanillas y, junto a cada
- * una, el nodo del turno que está atendiendo.
- */
 public class PanelColas extends JPanel {
-
     private static final int ANCHO_NODO = 70;
     private static final int ALTO_NODO = 40;
     private static final int ESPACIO = 25;
@@ -32,7 +26,6 @@ public class PanelColas extends JPanel {
         setBackground(Color.WHITE);
     }
 
-    /** Color de cada trámite según su prefijo. */
     public static Color colorDe(Tramite t) {
         switch (t.getPrefijo()) {
             case 'D': return new Color(30, 111, 217);
@@ -54,7 +47,6 @@ public class PanelColas extends JPanel {
         int xVentanillas = getWidth() - 190;
         g.drawString("VENTANILLAS", xVentanillas - 80, 20);
 
-        // una fila por cada cola
         for (int fila = 0; fila < tramites.length; fila++) {
             Tramite t = tramites[fila];
             int y = 35 + fila * ALTO_FILA;
@@ -86,7 +78,6 @@ public class PanelColas extends JPanel {
                     xFinal + (visibles == 1 ? 40 : 0), y + 12);
         }
 
-        // las cinco ventanillas, con el turno que atienden a su izquierda
         for (int n = 1; n <= Ventanilla.CANTIDAD; n++) {
             Ventanilla v = gestor.getVentanilla(n);
             int y = 35 + (n - 1) * 75;

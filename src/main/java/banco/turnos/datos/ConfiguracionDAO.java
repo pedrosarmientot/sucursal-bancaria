@@ -10,9 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/** Lee y guarda los trámites, los cajeros y la configuración de las ventanillas. */
 public class ConfiguracionDAO {
-
     public Tramite[] listarTramites() {
         String sql = "SELECT codigo, nombre, prefijo, minutos_estimados FROM tramite ORDER BY orden";
         ColaEnlazada<Tramite> lista = new ColaEnlazada<>();
@@ -44,7 +42,6 @@ public class ConfiguracionDAO {
         return lista.aArreglo(new Cajero[lista.tamano()]);
     }
 
-    /** Devuelve las 5 ventanillas con su cajero, sus trámites y su estado. */
     public Ventanilla[] cargarVentanillas(Tramite[] tramites, Cajero[] cajeros) {
         Ventanilla[] ventanillas = new Ventanilla[Ventanilla.CANTIDAD];
         String sqlVentanillas = "SELECT numero, codigo_cajero, abierta FROM ventanilla ORDER BY numero";
@@ -75,7 +72,6 @@ public class ConfiguracionDAO {
         return ventanillas;
     }
 
-    /** Guarda el cajero, el estado y los trámites de una ventanilla (en una transacción). */
     public void guardarVentanilla(Ventanilla v) {
         try (Connection con = ConexionBD.conectar()) {
             con.setAutoCommit(false);

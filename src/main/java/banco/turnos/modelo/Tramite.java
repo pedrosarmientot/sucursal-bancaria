@@ -1,8 +1,6 @@
 package banco.turnos.modelo;
 
-/** Tipo de trámite: depósitos y extracciones (D), pagos (P), tarjetas (T) o créditos (C). */
 public class Tramite {
-
     private String codigo;
     private String nombre;
     private char prefijo;

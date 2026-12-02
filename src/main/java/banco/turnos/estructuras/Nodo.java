@@ -1,10 +1,6 @@
 package banco.turnos.estructuras;
 
-/**
- * Nodo de la cola enlazada: guarda un dato y la referencia al nodo siguiente.
- */
 public class Nodo<T> {
-
     private T dato;
     private Nodo<T> siguiente;
 

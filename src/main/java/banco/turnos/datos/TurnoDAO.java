@@ -13,10 +13,7 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** Guarda y lee los turnos en la tabla «turno». */
 public class TurnoDAO {
-
-    /** Inserta un turno nuevo y le asigna el id generado por la base de datos. */
     public void insertar(Turno t) {
         String sql = "INSERT INTO turno (fecha, codigo_tramite, numero, hora_emision, estado, llamadas) "
                 + "VALUES (?, ?, ?, ?, 'EN_ESPERA', 0) RETURNING id";
@@ -35,7 +32,6 @@ public class TurnoDAO {
         }
     }
 
-    /** Guarda los cambios de estado de un turno (llamada, segunda llamada, fin o no presentado). */
     public void actualizar(Turno t) {
         String sql = "UPDATE turno SET estado = ?, hora_llamada = ?, hora_fin = ?, "
                 + "numero_ventanilla = ?, llamadas = ? WHERE id = ?";
@@ -57,7 +53,6 @@ public class TurnoDAO {
         }
     }
 
-    /** Turnos de hoy con el estado indicado, en orden de llegada. */
     public Turno[] listarDeHoy(EstadoTurno estado, Tramite[] tramites) {
         String sql = "SELECT * FROM turno WHERE fecha = CURRENT_DATE AND estado = ? ORDER BY hora_emision, id";
         ColaEnlazada<Turno> lista = new ColaEnlazada<>();
@@ -72,7 +67,7 @@ public class TurnoDAO {
                     t.cargarDatos(rs.getInt("id"),
                             rs.getObject("hora_llamada", LocalTime.class),
                             rs.getObject("hora_fin", LocalTime.class),
-                            rs.getInt("numero_ventanilla"),   // devuelve 0 si es NULL
+                            rs.getInt("numero_ventanilla"),
                             EstadoTurno.valueOf(rs.getString("estado")),
                             rs.getInt("llamadas"));
                     lista.encolar(t);
@@ -84,7 +79,6 @@ public class TurnoDAO {
         return lista.aArreglo(new Turno[lista.tamano()]);
     }
 
-    /** Último número emitido hoy para el trámite (0 si aún no hay ninguno). */
     public int ultimoNumeroDeHoy(String codigoTramite) {
         String sql = "SELECT COALESCE(MAX(numero), 0) FROM turno WHERE fecha = CURRENT_DATE AND codigo_tramite = ?";
         try (Connection con = ConexionBD.conectar();

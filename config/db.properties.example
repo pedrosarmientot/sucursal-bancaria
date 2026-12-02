@@ -1,9 +1,3 @@
-# Copie este archivo como config/db.properties y complete sus datos.
-# config/db.properties está excluido del repositorio (.gitignore): no suba contraseñas reales.
-#
-# Alternativa sin archivo: defina las variables de entorno
-#   BANCO_DB_URL, BANCO_DB_USUARIO y BANCO_DB_CONTRASENA
-
 db.url=jdbc:postgresql://localhost:5432/sucursal_bancaria
 db.usuario=su_usuario
 db.contrasena=su_contrasena

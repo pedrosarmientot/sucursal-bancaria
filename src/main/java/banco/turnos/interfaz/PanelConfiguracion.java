@@ -14,9 +14,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import java.awt.GridLayout;
 
-/** Pestaña del gerente: cajero, trámites y estado de cada ventanilla para el día. */
 public class PanelConfiguracion extends JPanel {
-
     private final GestorTurnos gestor;
     private final Tramite[] tramites;
     private final JComboBox<Object>[] combosCajero;
@@ -31,7 +29,6 @@ public class PanelConfiguracion extends JPanel {
         setLayout(new GridLayout(Ventanilla.CANTIDAD + 1, columnas, 6, 6));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // fila de títulos
         add(new JLabel("Ventanilla"));
         add(new JLabel("Cajero"));
         for (Tramite t : tramites) {
@@ -77,7 +74,6 @@ public class PanelConfiguracion extends JPanel {
         Object elegido = combosCajero[i].getSelectedItem();
         Cajero cajero = (elegido instanceof Cajero) ? (Cajero) elegido : null;
 
-        // contar y copiar los trámites marcados
         int cantidad = 0;
         for (JCheckBox casilla : casillasTramite[i]) {
             if (casilla.isSelected()) {

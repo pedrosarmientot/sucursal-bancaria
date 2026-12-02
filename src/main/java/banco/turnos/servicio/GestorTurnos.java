@@ -13,25 +13,17 @@ import banco.turnos.modelo.Ventanilla;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/**
- * Clase controladora del sistema de turnos.
- * Tiene una cola enlazada por cada trámite y las cinco ventanillas, y coordina
- * cada operación con la base de datos.
- * <p>
- * Si turnoDAO es null, el gestor trabaja solo en memoria (pruebas y modo demostración).
- */
 public class GestorTurnos {
-
     private Tramite[] tramites;
-    private ColaEnlazada<Turno>[] colas;      // colas[i] es la cola de tramites[i]
-    private int[] ultimoNumero;               // último número emitido hoy por trámite
+    private ColaEnlazada<Turno>[] colas;
+    private int[] ultimoNumero;
     private Ventanilla[] ventanillas;
     private Cajero[] cajeros;
     private Turno ultimoLlamado;
 
     private TurnoDAO turnoDAO;
     private ConfiguracionDAO configuracionDAO;
-    private Runnable alCambiar;               // la interfaz se redibuja cuando algo cambia
+    private Runnable alCambiar;
 
     @SuppressWarnings("unchecked")
     public GestorTurnos(Tramite[] tramites, Cajero[] cajeros, Ventanilla[] ventanillas,
@@ -48,11 +40,6 @@ public class GestorTurnos {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Carga de la jornada
-    // ------------------------------------------------------------------
-
-    /** Carga la jornada de hoy desde PostgreSQL y reconstruye las colas en orden de llegada. */
     public static GestorTurnos cargarDesdeBaseDeDatos() {
         ConfiguracionDAO configuracionDAO = new ConfiguracionDAO();
         TurnoDAO turnoDAO = new TurnoDAO();
@@ -73,11 +60,6 @@ public class GestorTurnos {
         return gestor;
     }
 
-    /**
-     * Situación de ejemplo del enunciado, solo en memoria:
-     * 6 personas en pagos (P-014 lleva 22 min), 2 en tarjetas (T-005 lleva 9 min)
-     * y la ventanilla 3, libre, atiende pagos y tarjetas.
-     */
     public static GestorTurnos crearEjemplo(LocalTime ahora) {
         Tramite dep = new Tramite("DEP", "Depósitos y extracciones", 'D', 4);
         Tramite pag = new Tramite("PAG", "Pagos de servicios", 'P', 5);
@@ -93,12 +75,11 @@ public class GestorTurnos {
             v[i] = new Ventanilla(i + 1);
             v[i].setCajero(cajeros[i]);
             v[i].setTramites(tramitesDe[i]);
-            v[i].setAbierta(i != 4);              // la ventanilla 5 está cerrada
+            v[i].setAbierta(i != 4);
         }
         GestorTurnos g = new GestorTurnos(tramites, cajeros, v, null, null);
         LocalDate hoy = LocalDate.now();
 
-        // colas (minutos que lleva esperando cada turno)
         int[] minutosPagos = {22, 18, 15, 11, 6, 2};
         for (int i = 0; i < minutosPagos.length; i++) {
             g.agregarTurnoCargado(new Turno(pag, hoy, 14 + i, ahora.minusMinutes(minutosPagos[i])));
@@ -108,7 +89,6 @@ public class GestorTurnos {
         g.agregarTurnoCargado(new Turno(dep, hoy, 12, ahora.minusMinutes(7)));
         g.agregarTurnoCargado(new Turno(dep, hoy, 13, ahora.minusMinutes(1)));
 
-        // ventanillas 1 y 4 ocupadas
         Turno d11 = new Turno(dep, hoy, 11, ahora.minusMinutes(12));
         d11.llamar(1, ahora.minusMinutes(3));
         g.agregarTurnoCargado(d11);
@@ -118,7 +98,6 @@ public class GestorTurnos {
         return g;
     }
 
-    /** Coloca un turno ya existente en su cola (en espera) o en su ventanilla (en atención). */
     public void agregarTurnoCargado(Turno t) {
         int i = indiceDe(t.getTramite());
         if (t.getNumero() > ultimoNumero[i]) {
@@ -131,11 +110,6 @@ public class GestorTurnos {
         }
     }
 
-    // ------------------------------------------------------------------
-    // CU Solicitar turno (recepcionista)
-    // ------------------------------------------------------------------
-
-    /** Emite un turno para el trámite y lo añade al FINAL de su cola. */
     public Turno emitirTurno(Tramite tramite) {
         if (tramite == null) {
             throw new IllegalArgumentException("Seleccione el trámite que desea realizar el cliente.");
@@ -148,7 +122,7 @@ public class GestorTurnos {
         }
         Turno nuevo = new Turno(tramite, LocalDate.now(), numero, LocalTime.now());
         if (turnoDAO != null) {
-            turnoDAO.insertar(nuevo);          // si falla, lanza excepción y no se encola
+            turnoDAO.insertar(nuevo);
         }
         ultimoNumero[i] = numero;
         colas[i].encolar(nuevo);
@@ -156,10 +130,6 @@ public class GestorTurnos {
         return nuevo;
     }
 
-    /**
-     * Tiempo estimado de espera = (personas por delante × minutos del trámite)
-     * / ventanillas abiertas que atienden el trámite. Devuelve -1 si ninguna lo atiende.
-     */
     public int tiempoEstimadoEspera(Tramite tramite, int personasDelante) {
         int cantidadVentanillas = ventanillasQueAtienden(tramite);
         if (cantidadVentanillas == 0) {
@@ -178,16 +148,7 @@ public class GestorTurnos {
         return cantidad;
     }
 
-    // ------------------------------------------------------------------
-    // CU Llamar al siguiente cliente (cajero)
-    // ------------------------------------------------------------------
-
-    /**
-     * La ventanilla compara el frente de las colas de los trámites que atiende y llama
-     * al turno que más tiempo lleva esperando. Ese turno sale de su cola.
-     */
     public Turno llamarSiguiente(int numeroVentanilla) {
-        // 1. Validaciones
         if (numeroVentanilla < 1 || numeroVentanilla > Ventanilla.CANTIDAD) {
             throw new IllegalArgumentException("La ventanilla " + numeroVentanilla
                     + " no existe. Las ventanillas válidas son de la 1 a la 5.");
@@ -204,7 +165,6 @@ public class GestorTurnos {
             throw new IllegalStateException("La ventanilla " + numeroVentanilla + " no tiene trámites asignados.");
         }
 
-        // 2. Comparar los frentes de las colas de sus trámites
         ColaEnlazada<Turno> colaElegida = null;
         for (Tramite t : v.getTramites()) {
             ColaEnlazada<Turno> cola = colas[indiceDe(t)];
@@ -220,12 +180,10 @@ public class GestorTurnos {
                     + numeroVentanilla + " (" + v.nombresDeTramites() + ").");
         }
 
-        // 3. Guardar la llamada en la base de datos (sobre una copia, por si falla)
         Turno llamado = colaElegida.frente().copia();
         llamado.llamar(numeroVentanilla, LocalTime.now());
         guardar(llamado);
 
-        // 4. Se guardó bien: el turno sale de la cola y pasa a la ventanilla
         colaElegida.desencolar();
         v.setTurnoActual(llamado);
         ultimoLlamado = llamado;
@@ -233,7 +191,6 @@ public class GestorTurnos {
         return llamado;
     }
 
-    /** Segunda llamada al turno de la ventanilla. */
     public Turno volverALlamar(int numeroVentanilla) {
         Ventanilla v = ventanillaOcupada(numeroVentanilla);
         Turno t = v.getTurnoActual().copia();
@@ -245,7 +202,6 @@ public class GestorTurnos {
         return t;
     }
 
-    /** Tras dos llamadas sin respuesta, el turno queda como «no se presentó». */
     public Turno marcarNoPresentado(int numeroVentanilla) {
         Ventanilla v = ventanillaOcupada(numeroVentanilla);
         Turno t = v.getTurnoActual().copia();
@@ -256,7 +212,6 @@ public class GestorTurnos {
         return t;
     }
 
-    /** El cajero registra el fin de la atención y la ventanilla queda libre. */
     public Turno finalizarAtencion(int numeroVentanilla) {
         Ventanilla v = ventanillaOcupada(numeroVentanilla);
         Turno t = v.getTurnoActual().copia();
@@ -281,10 +236,6 @@ public class GestorTurnos {
         }
     }
 
-    // ------------------------------------------------------------------
-    // CU Configurar ventanillas (gerente)
-    // ------------------------------------------------------------------
-
     public void configurarVentanilla(int numero, Cajero cajero, Tramite[] tramitesElegidos, boolean abierta) {
         Ventanilla v = ventanillas[numero - 1];
         if (abierta && cajero == null) {
@@ -303,7 +254,7 @@ public class GestorTurnos {
                         + " ya está asignado a la ventanilla " + otra.getNumero() + ".");
             }
         }
-        // se guarda una ventanilla nueva para no modificar la actual si falla la BD
+
         Ventanilla nueva = new Ventanilla(numero);
         nueva.setCajero(cajero);
         nueva.setTramites(tramitesElegidos);
@@ -316,10 +267,6 @@ public class GestorTurnos {
         avisarCambio();
     }
 
-    // ------------------------------------------------------------------
-    // CU Consultar tiempos promedio (gerente)
-    // ------------------------------------------------------------------
-
     public Object[][] reporteTiemposPromedio(LocalDate desde, LocalDate hasta) {
         if (desde.isAfter(hasta)) {
             throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la final.");
@@ -329,10 +276,6 @@ public class GestorTurnos {
         }
         return new ReporteDAO().tiemposPromedio(desde, hasta);
     }
-
-    // ------------------------------------------------------------------
-    // Consultas para la interfaz
-    // ------------------------------------------------------------------
 
     public Tramite[] getTramites() {
         return tramites;
@@ -346,7 +289,6 @@ public class GestorTurnos {
         return ventanillas[numero - 1];
     }
 
-    /** Turnos de la cola del trámite, del frente al final. */
     public Turno[] turnosEnCola(Tramite tramite) {
         ColaEnlazada<Turno> cola = colas[indiceDe(tramite)];
         return cola.aArreglo(new Turno[cola.tamano()]);

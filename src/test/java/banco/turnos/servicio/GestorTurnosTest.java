@@ -15,19 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Casos de prueba del CU «Llamar al siguiente cliente» (ver docs/4_casos_de_prueba.md).
- * Se usa la situación de ejemplo en memoria, sin base de datos.
- */
 class GestorTurnosTest {
-
     private static final LocalTime AHORA = LocalTime.of(10, 0);
 
     private final GestorTurnos gestor = GestorTurnos.crearEjemplo(AHORA);
     private final Tramite pagos = gestor.getTramites()[1];
     private final Tramite tarjetas = gestor.getTramites()[2];
 
-    /** Gestor con una sola ventanilla abierta (la 1, depósitos) y sin turnos. */
     private static GestorTurnos gestorSinTurnos(TurnoDAO dao) {
         Tramite dep = new Tramite("DEP", "Depósitos y extracciones", 'D', 4);
         Ventanilla[] v = new Ventanilla[Ventanilla.CANTIDAD];
@@ -50,7 +44,7 @@ class GestorTurnosTest {
         assertEquals("P-014", llamado.getCodigo());
         assertEquals(EstadoTurno.EN_ATENCION, llamado.getEstado());
         assertEquals(3, llamado.getVentanilla());
-        assertEquals(5, gestor.personasEnCola(pagos));          // salió de la cola
+        assertEquals(5, gestor.personasEnCola(pagos));
         assertEquals("P-015", gestor.turnosEnCola(pagos)[0].getCodigo());
         assertEquals(2, gestor.personasEnCola(tarjetas));
         assertEquals(llamado, gestor.getVentanilla(3).getTurnoActual());
@@ -101,16 +95,24 @@ class GestorTurnosTest {
     void cp07_ventanillaOcupada() {
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> gestor.llamarSiguiente(1));
         assertTrue(e.getMessage().startsWith("La ventanilla 1 está atendiendo al turno D-011."));
-        assertEquals(2, gestor.personasEnCola(gestor.getTramites()[0]));   // la cola no cambió
+        assertEquals(2, gestor.personasEnCola(gestor.getTramites()[0]));
+    }
+
+    @Test
+    void cp13_ventanillaSinTramites() {
+        GestorTurnos g = gestorSinTurnos(null);
+        Ventanilla v2 = g.getVentanilla(2);
+        v2.setCajero(new Cajero("CJ02", "Luis"));
+        v2.setAbierta(true);
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> g.llamarSiguiente(2));
+        assertEquals("La ventanilla 2 no tiene trámites asignados.", e.getMessage());
     }
 
     @Test
     void cp08_errorDeBaseDeDatos_elTurnoSigueEnLaCola() {
-        // DAO falso que simula una caída de la base de datos al actualizar
         TurnoDAO daoQueFalla = new TurnoDAO() {
             @Override
             public void insertar(Turno t) {
-                // la inserción funciona
             }
 
             @Override
@@ -124,8 +126,8 @@ class GestorTurnosTest {
 
         RuntimeException e = assertThrows(RuntimeException.class, () -> g.llamarSiguiente(1));
         assertEquals("No se pudo actualizar el turno D-001: conexión perdida", e.getMessage());
-        assertEquals(1, g.personasEnCola(dep));                                 // sigue en la cola
-        assertEquals(EstadoTurno.EN_ESPERA, g.turnosEnCola(dep)[0].getEstado()); // y sin cambios
+        assertEquals(1, g.personasEnCola(dep));
+        assertEquals(EstadoTurno.EN_ESPERA, g.turnosEnCola(dep)[0].getEstado());
         assertTrue(g.getVentanilla(1).estaLibre());
     }
 
@@ -135,12 +137,12 @@ class GestorTurnosTest {
         assertThrows(IllegalStateException.class, () -> gestor.marcarNoPresentado(3));
 
         assertEquals(2, gestor.volverALlamar(3).getLlamadas());
-        assertThrows(IllegalStateException.class, () -> gestor.volverALlamar(3));   // no hay tercera llamada
+        assertThrows(IllegalStateException.class, () -> gestor.volverALlamar(3));
 
         Turno t = gestor.marcarNoPresentado(3);
         assertEquals(EstadoTurno.NO_SE_PRESENTO, t.getEstado());
         assertTrue(gestor.getVentanilla(3).estaLibre());
-        assertEquals("P-015", gestor.llamarSiguiente(3).getCodigo());   // P-014 no vuelve a la cola
+        assertEquals("P-015", gestor.llamarSiguiente(3).getCodigo());
     }
 
     @Test
@@ -158,7 +160,7 @@ class GestorTurnosTest {
         Turno t = gestor.emitirTurno(pagos);
         assertEquals("P-020", t.getCodigo());
         assertEquals("P-020", gestor.turnosEnCola(pagos)[6].getCodigo());
-        // 6 personas × 5 min / 2 ventanillas (2 y 3) = 15 min
+
         assertEquals(15, gestor.tiempoEstimadoEspera(pagos, delante));
     }
 

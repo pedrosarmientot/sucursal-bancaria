@@ -11,9 +11,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Toolkit;
 
-/** Pantalla de sala: muestra el último turno llamado y la ventanilla a la que debe ir el cliente. */
 public class PantallaSala extends JFrame {
-
     private final GestorTurnos gestor;
     private final JLabel lblTurno = new JLabel("—", SwingConstants.CENTER);
     private final JLabel lblVentanilla = new JLabel("Esperando el primer llamado", SwingConstants.CENTER);
@@ -35,7 +33,6 @@ public class PantallaSala extends JFrame {
         setDefaultCloseOperation(HIDE_ON_CLOSE);
     }
 
-    /** Se llama después de cada operación: si hay un llamado nuevo, lo muestra. */
     public void actualizar() {
         Turno t = gestor.getUltimoLlamado();
         if (t == null) {
