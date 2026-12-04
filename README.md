@@ -2,24 +2,28 @@
 
 Trabajo final integrador de Ingeniería de Software II. Ejercicio 28, Equipo 07.
 
+Integrantes:
+
+- Pedro Luis Sarmiento Torres
+- María Fernanda Rodríguez Díaz
+- Onel Alejandro Olivera Díaz
+- Amalia Aguiar Pereda
+
 Sistema de turnos para una sucursal bancaria. El recepcionista entrega turnos según el trámite, cada trámite tiene su cola y los cajeros llaman al cliente con mayor tiempo de espera entre los trámites de su ventanilla.
 
 Tecnologías: Java 17, Swing, PostgreSQL (JDBC) y JUnit 5. Las colas se implementan con una cola enlazada propia (`ColaEnlazada` y `Nodo`).
 
 ## Estructura
 
-```
-src/main/java/banco/turnos/
-├── estructuras/   ColaEnlazada, Nodo
-├── modelo/        Turno, Ventanilla, Tramite, Cajero, EstadoTurno, Usuario, Rol
-├── datos/         ConexionBD, TurnoDAO, ConfiguracionDAO, ReporteDAO, UsuarioDAO
-├── servicio/      GestorTurnos, Autenticacion
-└── interfaz/      VentanaInicioSesion, VentanaPrincipal, PanelColas, PantallaSala, PanelConfiguracion, PanelReportes
-src/test/java/     pruebas JUnit
-db/                scripts SQL
-docs/              documentación y diagramas
-ea/                proyecto de Enterprise Architect
-```
+Código fuente (`src/main/java/banco/turnos`):
+
+- `estructuras`: ColaEnlazada, Nodo
+- `modelo`: Turno, Ventanilla, Tramite, Cajero, EstadoTurno, Usuario, Rol
+- `datos`: ConexionBD, TurnoDAO, ConfiguracionDAO, ReporteDAO, UsuarioDAO
+- `servicio`: GestorTurnos, Autenticacion
+- `interfaz`: VentanaInicioSesion, VentanaPrincipal, PanelColas, PantallaSala, PanelConfiguracion, PanelReportes
+
+Otras carpetas: `src/test/java` (pruebas JUnit), `db` (scripts SQL), `docs` (documentación y diagramas) y `ea` (proyecto de Enterprise Architect).
 
 ## Documentación
 
@@ -46,8 +50,6 @@ psql -U postgres -d sucursal_bancaria -f db/01_crear_bd.sql
 ```powershell
 psql -U postgres -d sucursal_bancaria -f db/02_datos_prueba.sql
 ```
-
-Si `psql` no está en el PATH, se utiliza la ruta completa, por ejemplo `"C:\Program Files\PostgreSQL\19\bin\psql.exe"`. Para evitar problemas con las tildes en la consola de Windows: `$env:PGCLIENTENCODING = "UTF8"`.
 
 El script de datos de prueba calcula las horas a partir de la hora de ejecución, por lo que conviene ejecutarlo antes de iniciar el programa.
 

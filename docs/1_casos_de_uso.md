@@ -15,8 +15,8 @@ Recepcionista, Cajero y Gerente son especializaciones de Usuario (generalizació
 
 ![Diagrama de casos de uso](diagramas/1_casos_de_uso.png)
 
-- «include»: la solicitud de un turno incluye el cálculo del tiempo estimado de espera; la llamada a un cliente incluye la presentación del turno en la pantalla de sala.
-- «extend»: «Volver a llamar» extiende a «Llamar al siguiente cliente» cuando el cliente no acude a la primera llamada; «Marcar no presentado» extiende a «Volver a llamar» cuando tampoco acude a la segunda.
+- <<include>>: la solicitud de un turno incluye el cálculo del tiempo estimado de espera; la llamada a un cliente incluye la presentación del turno en la pantalla de sala.
+- <<extend>>: "Volver a llamar" extiende a "Llamar al siguiente cliente" cuando el cliente no acude a la primera llamada; "Marcar no presentado" extiende a "Volver a llamar" cuando tampoco acude a la segunda.
 
 ## Descripción del caso de uso Llamar al siguiente cliente
 
@@ -39,7 +39,7 @@ Recepcionista, Cajero y Gerente son especializaciones de Usuario (generalizació
 Cursos alternos:
 
 1. Paso 2: si la ventanilla no existe, está cerrada, está ocupada o no tiene trámites, el sistema muestra el mensaje correspondiente y finaliza el caso de uso.
-2. Paso 3: si las colas de los trámites de la ventanilla están vacías, el sistema muestra el mensaje «No hay clientes esperando para los trámites de la ventanilla N».
+2. Paso 3: si las colas de los trámites de la ventanilla están vacías, el sistema muestra el mensaje "No hay clientes esperando para los trámites de la ventanilla N".
 3. Paso 4: si falla el registro en la base de datos, el sistema muestra el error y el turno permanece en la cola.
 4. Paso 6: si el cliente no acude, el cajero selecciona Volver a llamar (máximo dos llamadas). Si el cliente no acude tras la segunda llamada, el cajero selecciona No se presentó y el turno pasa a ese estado sin posibilidad de reactivarse.
 5. Paso 6: al terminar la atención, el cajero selecciona Fin de atención y la ventanilla queda libre.
@@ -54,7 +54,6 @@ Ejemplo: con 6 personas en la cola de pagos y 2 en la de tarjetas, la ventanilla
 
 - Autenticar Usuario: el usuario escribe su nombre de usuario y contraseña. El sistema busca el usuario, compara el resumen SHA-256 de la contraseña con el almacenado y, si coinciden, abre la ventana principal con las opciones de su rol: Recepción para el recepcionista, Ventanillas para el cajero, y Configuración del día y Reportes para el gerente. Si algún campo está vacío o los datos no coinciden, se muestra un mensaje y no se inicia la sesión.
 - Cerrar Sesion: el usuario selecciona Cerrar sesión. El sistema cierra la ventana principal y vuelve a mostrar el inicio de sesión; la pantalla de sala sigue abierta.
-
-- Solicitar turno: el recepcionista selecciona el trámite. El sistema asigna el siguiente número del día (001 a 999), añade el turno al final de la cola correspondiente y muestra las personas por delante y el tiempo estimado de espera, calculado como (personas por delante × minutos del trámite) / ventanillas abiertas que atienden el trámite.
+- Solicitar turno: el recepcionista selecciona el trámite. El sistema asigna el siguiente número del día (001 a 999), añade el turno al final de la cola correspondiente y muestra las personas por delante y el tiempo estimado de espera, calculado como (personas por delante x minutos del trámite) / ventanillas abiertas que atienden el trámite.
 - Configurar ventanillas: el gerente asigna a cada ventanilla un cajero, los trámites que atiende y su estado. No se permite abrir una ventanilla sin cajero o sin trámites, asignar un cajero a dos ventanillas ni cerrar una ventanilla que está atendiendo.
 - Consultar tiempos promedio: el gerente indica un período y obtiene, por trámite, el tiempo promedio de espera y de atención.

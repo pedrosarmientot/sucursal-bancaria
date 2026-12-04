@@ -14,10 +14,10 @@ Notación: entidades en rectángulos, relaciones en rombos, atributos en elipses
 
 | Relación | Entidades | Tipo | Significado |
 |---|---|---|---|
-| trabaja en | CAJERO – VENTANILLA | 1 : 1 | Cada ventanilla tiene un cajero. |
-| atiende | VENTANILLA – TRAMITE | n : m | Una ventanilla atiende varios trámites y un trámite se atiende en varias ventanillas. |
-| llama | VENTANILLA – TURNO | 1 : n | Una ventanilla llama a muchos turnos. |
-| clasifica | TRAMITE – TURNO | 1 : n | Cada turno es de un trámite. |
+| trabaja en | CAJERO - VENTANILLA | 1 : 1 | Cada ventanilla tiene un cajero. |
+| atiende | VENTANILLA - TRAMITE | n : m | Una ventanilla atiende varios trámites y un trámite se atiende en varias ventanillas. |
+| llama | VENTANILLA - TURNO | 1 : n | Una ventanilla llama a muchos turnos. |
+| clasifica | TRAMITE - TURNO | 1 : n | Cada turno es de un trámite. |
 
 - TURNO es una entidad débil: su número se repite en cada trámite (P-014 y T-014), por lo que necesita la llave de TRAMITE. Su llave es (codigo del trámite, fecha, numero).
 - `hora_llamada`, `hora_fin` y `llamadas` son atributos de la relación `llama`.
@@ -25,14 +25,14 @@ Notación: entidades en rectángulos, relaciones en rombos, atributos en elipses
 
 ## Modelo relacional
 
-Llaves primarias subrayadas; las llaves extranjeras se indican con →.
+PK: llave primaria. FK: llave extranjera.
 
-- TRAMITE (<ins>codigo</ins>, nombre, prefijo, minutos_estimados, orden)
-- CAJERO (<ins>codigo</ins>, nombre)
-- VENTANILLA (<ins>numero</ins>, codigo_cajero → CAJERO, abierta)
-- VENTANILLA_TRAMITE (<ins>numero_ventanilla</ins> → VENTANILLA, <ins>codigo_tramite</ins> → TRAMITE)
-- TURNO (<ins>id</ins>, fecha, codigo_tramite → TRAMITE, numero, hora_emision, hora_llamada, hora_fin, numero_ventanilla → VENTANILLA, estado, llamadas)
-- USUARIO (<ins>nombre_usuario</ins>, nombre, rol, hash_contrasena)
+- TRAMITE (codigo (PK), nombre, prefijo, minutos_estimados, orden)
+- CAJERO (codigo (PK), nombre)
+- VENTANILLA (numero (PK), codigo_cajero (FK a CAJERO), abierta)
+- VENTANILLA_TRAMITE (numero_ventanilla (PK, FK a VENTANILLA), codigo_tramite (PK, FK a TRAMITE))
+- TURNO (id (PK), fecha, codigo_tramite (FK a TRAMITE), numero, hora_emision, hora_llamada, hora_fin, numero_ventanilla (FK a VENTANILLA), estado, llamadas)
+- USUARIO (nombre_usuario (PK), nombre, rol, hash_contrasena)
 
 Paso del diagrama a tablas:
 
@@ -46,12 +46,12 @@ Paso del diagrama a tablas:
 
 | Tabla | Dependencias funcionales |
 |---|---|
-| TRAMITE | codigo → nombre, prefijo, minutos_estimados, orden |
-| CAJERO | codigo → nombre |
-| VENTANILLA | numero → codigo_cajero, abierta |
+| TRAMITE | codigo -> nombre, prefijo, minutos_estimados, orden |
+| CAJERO | codigo -> nombre |
+| VENTANILLA | numero -> codigo_cajero, abierta |
 | VENTANILLA_TRAMITE | solo tiene la llave |
-| TURNO | id → resto de los atributos |
-| USUARIO | nombre_usuario → nombre, rol, hash_contrasena |
+| TURNO | id -> resto de los atributos |
+| USUARIO | nombre_usuario -> nombre, rol, hash_contrasena |
 
 - **1FN:** todos los valores son atómicos. Los trámites de una ventanilla están en `ventanilla_tramite` y no en una lista.
 - **2FN:** la única llave compuesta es la de VENTANILLA_TRAMITE, que no tiene otros atributos.
@@ -76,7 +76,7 @@ Paso del diagrama a tablas:
 | Tres roles de usuario | `CHECK (rol IN ('RECEPCIONISTA','CAJERO','GERENTE'))` |
 | Una ventanilla atiende a un solo cliente a la vez | índice único `un_cliente_por_ventanilla` sobre `(fecha, numero_ventanilla)` para los turnos en atención |
 
-Las reglas «un turno no presentado no se reactiva» y «una ventanilla abierta tiene al menos un trámite» se controlan en las clases `Turno` y `GestorTurnos`.
+Las reglas "un turno no presentado no se reactiva" y "una ventanilla abierta tiene al menos un trámite" se controlan en las clases `Turno` y `GestorTurnos`.
 
 ## Datos de prueba
 
@@ -87,7 +87,7 @@ El script `02_datos_prueba.sql` reproduce la situación del enunciado en la fech
 | Pagos | P-014 a P-019 (6) | P-014, 22 minutos |
 | Tarjetas | T-005 y T-006 (2) | T-005, 9 minutos |
 | Depósitos | D-012 y D-013 | D-012, 7 minutos |
-| Créditos | ninguno | — |
+| Créditos | ninguno | - |
 
 | Ventanilla | Cajero | Trámites | Estado |
 |---|---|---|---|
@@ -109,5 +109,3 @@ Incluye además turnos atendidos del día actual y del anterior para el cálculo
 | C4 | Siguiente turno de la ventanilla 3 | P-014 (22 min) |
 | C5 | Último turno llamado | D-011, ventanilla 1 |
 | C6 | Turnos atendidos y no presentados por ventanilla y cajero | Una fila por ventanilla |
-
-Los scripts se ejecutaron en orden sobre PostgreSQL 19 sin errores y con los resultados indicados.
