@@ -59,8 +59,6 @@ Los datos de conexión se leen de `config/db.properties`, que no forma parte del
 Copy-Item config/db.properties.example config/db.properties
 ```
 
-También pueden definirse las variables de entorno `BANCO_DB_URL`, `BANCO_DB_USUARIO` y `BANCO_DB_CONTRASENA`.
-
 ### Ejecución
 
 ```powershell
@@ -71,7 +69,7 @@ mvn compile exec:java
 mvn test
 ```
 
-La clase principal es `banco.turnos.interfaz.Aplicacion`. Si no hay conexión con PostgreSQL, el programa permite iniciar con datos de ejemplo en memoria.
+La clase principal es `banco.turnos.interfaz.Aplicacion`.
 
 ### Usuarios de prueba
 

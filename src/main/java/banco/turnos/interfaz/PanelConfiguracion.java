@@ -1,5 +1,6 @@
 package banco.turnos.interfaz;
 
+import banco.turnos.estructuras.ColaEnlazada;
 import banco.turnos.modelo.Cajero;
 import banco.turnos.modelo.Tramite;
 import banco.turnos.modelo.Ventanilla;
@@ -74,21 +75,15 @@ public class PanelConfiguracion extends JPanel {
         Object elegido = combosCajero[i].getSelectedItem();
         Cajero cajero = (elegido instanceof Cajero) ? (Cajero) elegido : null;
 
-        int cantidad = 0;
-        for (JCheckBox casilla : casillasTramite[i]) {
-            if (casilla.isSelected()) {
-                cantidad++;
-            }
-        }
-        Tramite[] elegidos = new Tramite[cantidad];
-        int k = 0;
+        ColaEnlazada<Tramite> elegidos = new ColaEnlazada<>();
         for (int j = 0; j < tramites.length; j++) {
             if (casillasTramite[i][j].isSelected()) {
-                elegidos[k++] = tramites[j];
+                elegidos.encolar(tramites[j]);
             }
         }
         try {
-            gestor.configurarVentanilla(numero, cajero, elegidos, casillasAbierta[i].isSelected());
+            gestor.configurarVentanilla(numero, cajero, elegidos.aArreglo(new Tramite[elegidos.tamano()]),
+                    casillasAbierta[i].isSelected());
             JOptionPane.showMessageDialog(this, "Se guardó la configuración de la ventanilla " + numero + ".");
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "No se pudo guardar", JOptionPane.WARNING_MESSAGE);

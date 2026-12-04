@@ -18,9 +18,47 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GestorTurnosTest {
     private static final LocalTime AHORA = LocalTime.of(10, 0);
 
-    private final GestorTurnos gestor = GestorTurnos.crearEjemplo(AHORA);
+    private final GestorTurnos gestor = crearEjemplo(AHORA);
     private final Tramite pagos = gestor.getTramites()[1];
     private final Tramite tarjetas = gestor.getTramites()[2];
+
+    private static GestorTurnos crearEjemplo(LocalTime ahora) {
+        Tramite dep = new Tramite("DEP", "Depósitos y extracciones", 'D', 4);
+        Tramite pag = new Tramite("PAG", "Pagos de servicios", 'P', 5);
+        Tramite tar = new Tramite("TAR", "Tarjetas magnéticas", 'T', 8);
+        Tramite cre = new Tramite("CRE", "Créditos", 'C', 15);
+        Tramite[] tramites = {dep, pag, tar, cre};
+        Cajero[] cajeros = {new Cajero("CJ01", "Ana Martínez"), new Cajero("CJ02", "Luis Pérez"),
+                new Cajero("CJ03", "María Gómez"), new Cajero("CJ04", "Carlos Díaz"),
+                new Cajero("CJ05", "Rosa Fernández")};
+        Ventanilla[] v = new Ventanilla[Ventanilla.CANTIDAD];
+        Tramite[][] tramitesDe = {{dep}, {dep, pag}, {pag, tar}, {cre}, {tar}};
+        for (int i = 0; i < v.length; i++) {
+            v[i] = new Ventanilla(i + 1);
+            v[i].setCajero(cajeros[i]);
+            v[i].setTramites(tramitesDe[i]);
+            v[i].setAbierta(i != 4);
+        }
+        GestorTurnos g = new GestorTurnos(tramites, cajeros, v, null, null);
+        LocalDate hoy = LocalDate.now();
+
+        int[] minutosPagos = {22, 18, 15, 11, 6, 2};
+        for (int i = 0; i < minutosPagos.length; i++) {
+            g.agregarTurnoCargado(new Turno(pag, hoy, 14 + i, ahora.minusMinutes(minutosPagos[i])));
+        }
+        g.agregarTurnoCargado(new Turno(tar, hoy, 5, ahora.minusMinutes(9)));
+        g.agregarTurnoCargado(new Turno(tar, hoy, 6, ahora.minusMinutes(4)));
+        g.agregarTurnoCargado(new Turno(dep, hoy, 12, ahora.minusMinutes(7)));
+        g.agregarTurnoCargado(new Turno(dep, hoy, 13, ahora.minusMinutes(1)));
+
+        Turno d11 = new Turno(dep, hoy, 11, ahora.minusMinutes(12));
+        d11.llamar(1, ahora.minusMinutes(3));
+        g.agregarTurnoCargado(d11);
+        Turno c3 = new Turno(cre, hoy, 3, ahora.minusMinutes(30));
+        c3.llamar(4, ahora.minusMinutes(10));
+        g.agregarTurnoCargado(c3);
+        return g;
+    }
 
     private static GestorTurnos gestorSinTurnos(TurnoDAO dao) {
         Tramite dep = new Tramite("DEP", "Depósitos y extracciones", 'D', 4);

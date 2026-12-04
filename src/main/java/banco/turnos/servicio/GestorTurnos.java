@@ -48,54 +48,10 @@ public class GestorTurnos {
         Ventanilla[] ventanillas = configuracionDAO.cargarVentanillas(tramites, cajeros);
 
         GestorTurnos gestor = new GestorTurnos(tramites, cajeros, ventanillas, turnoDAO, configuracionDAO);
-        for (int i = 0; i < tramites.length; i++) {
-            gestor.ultimoNumero[i] = turnoDAO.ultimoNumeroDeHoy(tramites[i].getCodigo());
-        }
-        for (Turno t : turnoDAO.listarDeHoy(EstadoTurno.EN_ESPERA, tramites)) {
-            gestor.agregarTurnoCargado(t);
-        }
-        for (Turno t : turnoDAO.listarDeHoy(EstadoTurno.EN_ATENCION, tramites)) {
+        for (Turno t : turnoDAO.listarDeHoy(tramites)) {
             gestor.agregarTurnoCargado(t);
         }
         return gestor;
-    }
-
-    public static GestorTurnos crearEjemplo(LocalTime ahora) {
-        Tramite dep = new Tramite("DEP", "Depósitos y extracciones", 'D', 4);
-        Tramite pag = new Tramite("PAG", "Pagos de servicios", 'P', 5);
-        Tramite tar = new Tramite("TAR", "Tarjetas magnéticas", 'T', 8);
-        Tramite cre = new Tramite("CRE", "Créditos", 'C', 15);
-        Tramite[] tramites = {dep, pag, tar, cre};
-        Cajero[] cajeros = {new Cajero("CJ01", "Ana Martínez"), new Cajero("CJ02", "Luis Pérez"),
-                new Cajero("CJ03", "María Gómez"), new Cajero("CJ04", "Carlos Díaz"),
-                new Cajero("CJ05", "Rosa Fernández")};
-        Ventanilla[] v = new Ventanilla[Ventanilla.CANTIDAD];
-        Tramite[][] tramitesDe = {{dep}, {dep, pag}, {pag, tar}, {cre}, {tar}};
-        for (int i = 0; i < v.length; i++) {
-            v[i] = new Ventanilla(i + 1);
-            v[i].setCajero(cajeros[i]);
-            v[i].setTramites(tramitesDe[i]);
-            v[i].setAbierta(i != 4);
-        }
-        GestorTurnos g = new GestorTurnos(tramites, cajeros, v, null, null);
-        LocalDate hoy = LocalDate.now();
-
-        int[] minutosPagos = {22, 18, 15, 11, 6, 2};
-        for (int i = 0; i < minutosPagos.length; i++) {
-            g.agregarTurnoCargado(new Turno(pag, hoy, 14 + i, ahora.minusMinutes(minutosPagos[i])));
-        }
-        g.agregarTurnoCargado(new Turno(tar, hoy, 5, ahora.minusMinutes(9)));
-        g.agregarTurnoCargado(new Turno(tar, hoy, 6, ahora.minusMinutes(4)));
-        g.agregarTurnoCargado(new Turno(dep, hoy, 12, ahora.minusMinutes(7)));
-        g.agregarTurnoCargado(new Turno(dep, hoy, 13, ahora.minusMinutes(1)));
-
-        Turno d11 = new Turno(dep, hoy, 11, ahora.minusMinutes(12));
-        d11.llamar(1, ahora.minusMinutes(3));
-        g.agregarTurnoCargado(d11);
-        Turno c3 = new Turno(cre, hoy, 3, ahora.minusMinutes(30));
-        c3.llamar(4, ahora.minusMinutes(10));
-        g.agregarTurnoCargado(c3);
-        return g;
     }
 
     public void agregarTurnoCargado(Turno t) {
@@ -149,11 +105,7 @@ public class GestorTurnos {
     }
 
     public Turno llamarSiguiente(int numeroVentanilla) {
-        if (numeroVentanilla < 1 || numeroVentanilla > Ventanilla.CANTIDAD) {
-            throw new IllegalArgumentException("La ventanilla " + numeroVentanilla
-                    + " no existe. Las ventanillas válidas son de la 1 a la 5.");
-        }
-        Ventanilla v = ventanillas[numeroVentanilla - 1];
+        Ventanilla v = getVentanilla(numeroVentanilla);
         if (!v.isAbierta()) {
             throw new IllegalStateException("La ventanilla " + numeroVentanilla + " está cerrada.");
         }
@@ -223,7 +175,7 @@ public class GestorTurnos {
     }
 
     private Ventanilla ventanillaOcupada(int numeroVentanilla) {
-        Ventanilla v = ventanillas[numeroVentanilla - 1];
+        Ventanilla v = getVentanilla(numeroVentanilla);
         if (v.estaLibre()) {
             throw new IllegalStateException("La ventanilla " + numeroVentanilla + " no está atendiendo a ningún cliente.");
         }
@@ -237,7 +189,7 @@ public class GestorTurnos {
     }
 
     public void configurarVentanilla(int numero, Cajero cajero, Tramite[] tramitesElegidos, boolean abierta) {
-        Ventanilla v = ventanillas[numero - 1];
+        Ventanilla v = getVentanilla(numero);
         if (abierta && cajero == null) {
             throw new IllegalArgumentException("Seleccione el cajero de la ventanilla " + numero + ".");
         }
@@ -271,9 +223,6 @@ public class GestorTurnos {
         if (desde.isAfter(hasta)) {
             throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la final.");
         }
-        if (turnoDAO == null) {
-            throw new IllegalStateException("El reporte necesita la base de datos (está en modo demostración).");
-        }
         return new ReporteDAO().tiemposPromedio(desde, hasta);
     }
 
@@ -286,6 +235,10 @@ public class GestorTurnos {
     }
 
     public Ventanilla getVentanilla(int numero) {
+        if (numero < 1 || numero > Ventanilla.CANTIDAD) {
+            throw new IllegalArgumentException("La ventanilla " + numero
+                    + " no existe. Las ventanillas válidas son de la 1 a la 5.");
+        }
         return ventanillas[numero - 1];
     }
 

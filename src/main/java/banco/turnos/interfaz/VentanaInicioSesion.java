@@ -22,8 +22,8 @@ public class VentanaInicioSesion extends JDialog {
     private final JPasswordField txtContrasena = new JPasswordField(15);
     private Usuario usuario;
 
-    public VentanaInicioSesion(Autenticacion autenticacion, String titulo) {
-        super((Frame) null, titulo + " - Iniciar sesión", true);
+    public VentanaInicioSesion(Autenticacion autenticacion) {
+        super((Frame) null, "Iniciar sesión", true);
         this.autenticacion = autenticacion;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 

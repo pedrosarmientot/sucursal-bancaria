@@ -10,29 +10,22 @@ Scripts, en orden de ejecución:
 
 ![Diagrama entidad-relación](diagramas/4_entidad_relacion.png)
 
-Notación:
-
-- Las entidades se representan con rectángulos, las relaciones con rombos y los atributos con elipses.
-- Los atributos llave aparecen subrayados.
-- El tipo de correspondencia (1 o n/m) se escribe junto a cada entidad.
-
-Entidades y relaciones:
+Notación: entidades en rectángulos, relaciones en rombos, atributos en elipses y llaves subrayadas.
 
 | Relación | Entidades | Tipo | Significado |
 |---|---|---|---|
-| trabaja en | CAJERO – VENTANILLA | 1 : 1 | Un cajero trabaja en una ventanilla y una ventanilla tiene un cajero. |
+| trabaja en | CAJERO – VENTANILLA | 1 : 1 | Cada ventanilla tiene un cajero. |
 | atiende | VENTANILLA – TRAMITE | n : m | Una ventanilla atiende varios trámites y un trámite se atiende en varias ventanillas. |
-| llama | VENTANILLA – TURNO | 1 : n | Una ventanilla llama a muchos turnos. Un turno en espera todavía no tiene ventanilla. |
-| clasifica | TRAMITE – TURNO | 1 : n | Un trámite clasifica muchos turnos y cada turno pertenece a un trámite. |
+| llama | VENTANILLA – TURNO | 1 : n | Una ventanilla llama a muchos turnos. |
+| clasifica | TRAMITE – TURNO | 1 : n | Cada turno es de un trámite. |
 
-- **TURNO es una entidad débil.** Su número (001 a 999) se repite en cada trámite y cada día: P-014 y T-014 tienen el mismo número. Con sus propios atributos no se identifica, por lo que necesita la llave de TRAMITE. Se representa con doble rectángulo y con una saeta en la relación `clasifica`, que es binaria 1 : n y tiene cardinalidad 1 del lado de la entidad regular. Su llave es (codigo del trámite, fecha, numero).
-- Los atributos `hora_llamada`, `hora_fin` y `llamadas` pertenecen a la relación `llama`, porque describen la llamada que hace la ventanilla y no existen mientras el turno está en espera.
-- USUARIO representa a las personas que inician sesión en el sistema (recepcionista, cajero o gerente, según su `rol`). No participa en ninguna relación del negocio: solo se utiliza para la autenticación.
-- Todos los atributos son simples y monovaluados. El código del turno (P-014) no es un atributo, ya que se obtiene del prefijo del trámite y del número.
+- TURNO es una entidad débil: su número se repite en cada trámite (P-014 y T-014), por lo que necesita la llave de TRAMITE. Su llave es (codigo del trámite, fecha, numero).
+- `hora_llamada`, `hora_fin` y `llamadas` son atributos de la relación `llama`.
+- USUARIO guarda las personas que inician sesión y su rol. No se relaciona con las demás entidades.
 
 ## Modelo relacional
 
-Las llaves primarias aparecen subrayadas y las llaves extranjeras se indican con →.
+Llaves primarias subrayadas; las llaves extranjeras se indican con →.
 
 - TRAMITE (<ins>codigo</ins>, nombre, prefijo, minutos_estimados, orden)
 - CAJERO (<ins>codigo</ins>, nombre)
@@ -41,36 +34,28 @@ Las llaves primarias aparecen subrayadas y las llaves extranjeras se indican con
 - TURNO (<ins>id</ins>, fecha, codigo_tramite → TRAMITE, numero, hora_emision, hora_llamada, hora_fin, numero_ventanilla → VENTANILLA, estado, llamadas)
 - USUARIO (<ins>nombre_usuario</ins>, nombre, rol, hash_contrasena)
 
-Paso del diagrama entidad-relación a tablas:
+Paso del diagrama a tablas:
 
-| Elemento del DER | Resultado |
-|---|---|
-| Entidades CAJERO, VENTANILLA, TRAMITE y USUARIO | Una tabla por entidad, con su llave como llave primaria. El atributo `contrasena` de USUARIO se guarda como `hash_contrasena`, el resumen SHA-256 de la contraseña. |
-| Relación `atiende` (n : m) | Tabla `ventanilla_tramite`. Su llave combina las llaves de las dos entidades. |
-| Relación `trabaja en` (1 : 1) | Llave extranjera `codigo_cajero` en `ventanilla`, con `UNIQUE`. Admite nulos porque una ventanilla cerrada puede no tener cajero. |
-| Relación `clasifica` (1 : n) | Llave extranjera `codigo_tramite` en `turno`. |
-| Relación `llama` (1 : n) | Llave extranjera `numero_ventanilla` en `turno`, junto con los atributos de la relación (`hora_llamada`, `hora_fin`, `llamadas`). |
-| Entidad débil TURNO | Tabla `turno`, que incluye la llave de TRAMITE. |
-
-La llave de la entidad débil, (fecha, codigo_tramite, numero), es una llave candidata y se declara con `UNIQUE`. Como llave primaria se escoge `id`, un número simple que asigna PostgreSQL. Así el programa identifica cada turno con un solo valor.
+- Cada entidad es una tabla.
+- La relación n : m `atiende` es la tabla `ventanilla_tramite`.
+- Las relaciones 1 : 1 y 1 : n son llaves extranjeras: `codigo_cajero` en `ventanilla`, y `codigo_tramite` y `numero_ventanilla` en `turno`.
+- En `turno` se usa `id` como llave primaria por simplicidad, y la combinación (fecha, codigo_tramite, numero) se declara `UNIQUE`.
+- La contraseña se guarda como `hash_contrasena`, el resumen SHA-256.
 
 ## Normalización
 
-Dependencias funcionales de cada relación:
+| Tabla | Dependencias funcionales |
+|---|---|
+| TRAMITE | codigo → nombre, prefijo, minutos_estimados, orden |
+| CAJERO | codigo → nombre |
+| VENTANILLA | numero → codigo_cajero, abierta |
+| VENTANILLA_TRAMITE | solo tiene la llave |
+| TURNO | id → resto de los atributos |
+| USUARIO | nombre_usuario → nombre, rol, hash_contrasena |
 
-| Relación | Dependencias funcionales | Llaves candidatas |
-|---|---|---|
-| TRAMITE | codigo → nombre, prefijo, minutos_estimados, orden<br>nombre → codigo, prefijo, minutos_estimados, orden<br>prefijo → codigo, nombre, minutos_estimados, orden | codigo (primaria), nombre, prefijo |
-| CAJERO | codigo → nombre | codigo |
-| VENTANILLA | numero → codigo_cajero, abierta<br>codigo_cajero → numero, abierta | numero (primaria), codigo_cajero |
-| VENTANILLA_TRAMITE | no hay atributos fuera de la llave | (numero_ventanilla, codigo_tramite) |
-| TURNO | id → resto de los atributos<br>fecha, codigo_tramite, numero → resto de los atributos | id (primaria), (fecha, codigo_tramite, numero) |
-| USUARIO | nombre_usuario → nombre, rol, hash_contrasena | nombre_usuario |
-
-- **1FN:** todos los valores son atómicos y no hay grupos repetitivos. Los trámites de una ventanilla están en `ventanilla_tramite` y no en una lista dentro de `ventanilla`.
-- **2FN:** en VENTANILLA_TRAMITE, la única tabla con llave primaria compuesta, no hay atributos no llave. En TURNO ningún atributo no llave depende solo de una parte de la llave candidata compuesta. Por ejemplo, `minutos_estimados` depende solo de `codigo_tramite`, y por eso está en TRAMITE y no en TURNO.
-- **3FN:** no hay dependencias transitivas. TURNO no guarda el prefijo ni el nombre del trámite (codigo_tramite → prefijo), ni el cajero de la ventanilla (numero_ventanilla → codigo_cajero). Esos datos se obtienen con una reunión.
-- **FNBC:** en todas las relaciones cada determinante es una llave candidata. Las llaves candidatas de TURNO no se solapan, por lo que en esa tabla la 3FN y la FNBC coinciden.
+- **1FN:** todos los valores son atómicos. Los trámites de una ventanilla están en `ventanilla_tramite` y no en una lista.
+- **2FN:** la única llave compuesta es la de VENTANILLA_TRAMITE, que no tiene otros atributos.
+- **3FN:** no hay dependencias transitivas. Por ejemplo, TURNO no guarda el nombre del trámite ni el cajero; se obtienen con una consulta.
 
 ## Modelo de datos físico
 

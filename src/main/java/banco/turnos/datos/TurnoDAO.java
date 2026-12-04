@@ -53,43 +53,27 @@ public class TurnoDAO {
         }
     }
 
-    public Turno[] listarDeHoy(EstadoTurno estado, Tramite[] tramites) {
-        String sql = "SELECT * FROM turno WHERE fecha = CURRENT_DATE AND estado = ? ORDER BY hora_emision, id";
+    public Turno[] listarDeHoy(Tramite[] tramites) {
+        String sql = "SELECT * FROM turno WHERE fecha = CURRENT_DATE ORDER BY hora_emision, id";
         ColaEnlazada<Turno> lista = new ColaEnlazada<>();
         try (Connection con = ConexionBD.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, estado.name());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Tramite tramite = ConfiguracionDAO.buscarTramite(tramites, rs.getString("codigo_tramite"));
-                    Turno t = new Turno(tramite, rs.getObject("fecha", LocalDate.class),
-                            rs.getInt("numero"), rs.getObject("hora_emision", LocalTime.class));
-                    t.cargarDatos(rs.getInt("id"),
-                            rs.getObject("hora_llamada", LocalTime.class),
-                            rs.getObject("hora_fin", LocalTime.class),
-                            rs.getInt("numero_ventanilla"),
-                            EstadoTurno.valueOf(rs.getString("estado")),
-                            rs.getInt("llamadas"));
-                    lista.encolar(t);
-                }
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Tramite tramite = ConfiguracionDAO.buscarTramite(tramites, rs.getString("codigo_tramite"));
+                Turno t = new Turno(tramite, rs.getObject("fecha", LocalDate.class),
+                        rs.getInt("numero"), rs.getObject("hora_emision", LocalTime.class));
+                t.cargarDatos(rs.getInt("id"),
+                        rs.getObject("hora_llamada", LocalTime.class),
+                        rs.getObject("hora_fin", LocalTime.class),
+                        rs.getInt("numero_ventanilla"),
+                        EstadoTurno.valueOf(rs.getString("estado")),
+                        rs.getInt("llamadas"));
+                lista.encolar(t);
             }
         } catch (SQLException e) {
             throw new RuntimeException("No se pudieron leer los turnos: " + e.getMessage(), e);
         }
         return lista.aArreglo(new Turno[lista.tamano()]);
-    }
-
-    public int ultimoNumeroDeHoy(String codigoTramite) {
-        String sql = "SELECT COALESCE(MAX(numero), 0) FROM turno WHERE fecha = CURRENT_DATE AND codigo_tramite = ?";
-        try (Connection con = ConexionBD.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, codigoTramite);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("No se pudo consultar la numeración: " + e.getMessage(), e);
-        }
     }
 }

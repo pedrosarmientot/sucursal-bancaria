@@ -27,8 +27,7 @@ La interfaz se comunica con `GestorTurnos` y, para el inicio y cierre de sesión
 
 ## Decisiones de diseño
 
-1. El turno se retira de la cola después de registrar la llamada en la base de datos. `GestorTurnos` consulta el frente sin retirarlo, modifica una copia del turno y ejecuta `desencolar()` solo si la actualización se completa.
-2. El turno a llamar es el frente con menor hora de emisión. Como cada cola mantiene el orden de llegada, basta con comparar los frentes.
-3. Al iniciar el programa, `cargarDesdeBaseDeDatos()` reconstruye las colas con los turnos en espera del día, ordenados por hora de emisión. La numeración de cada día comienza en 001.
-4. Sin conexión a PostgreSQL, el programa puede iniciarse con datos de ejemplo en memoria. Las pruebas JUnit utilizan esta misma configuración.
-5. Al iniciar el programa se muestra `VentanaInicioSesion`. `Autenticacion` busca el usuario con `UsuarioDAO` y compara el resumen SHA-256 de la contraseña escrita con el guardado en la tabla `usuario`; la contraseña no se almacena en texto plano. `VentanaPrincipal` muestra solo las pestañas del rol del usuario y el botón Cerrar sesión, que cierra la ventana y vuelve al inicio de sesión. La pantalla de sala permanece abierta.
+1. El turno sale de la cola solo después de guardarse en la base de datos. Se modifica una copia del turno, y si la base de datos falla el turno sigue en la cola sin cambios.
+2. Como cada cola está en orden de llegada, para elegir el siguiente turno basta con comparar los frentes de las colas.
+3. Al iniciar, `cargarDesdeBaseDeDatos()` lee los turnos del día: los que están en espera vuelven a su cola y los que están en atención vuelven a su ventanilla.
+4. Al iniciar sesión, `Autenticacion` compara el resumen SHA-256 de la contraseña escrita con el guardado en la tabla `usuario`. Cada rol ve solo sus pestañas. Cerrar sesión vuelve a la ventana de inicio de sesión.

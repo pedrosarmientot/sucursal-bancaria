@@ -9,14 +9,11 @@ import javax.swing.SwingConstants;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.Toolkit;
 
 public class PantallaSala extends JFrame {
     private final GestorTurnos gestor;
     private final JLabel lblTurno = new JLabel("—", SwingConstants.CENTER);
     private final JLabel lblVentanilla = new JLabel("Esperando el primer llamado", SwingConstants.CENTER);
-    private Turno mostrado;
-    private int llamadasMostradas;
 
     public PantallaSala(GestorTurnos gestor) {
         super("Pantalla de sala");
@@ -38,17 +35,11 @@ public class PantallaSala extends JFrame {
         if (t == null) {
             return;
         }
-        boolean esNuevo = t != mostrado || t.getLlamadas() != llamadasMostradas;
-        if (esNuevo) {
-            lblTurno.setText(t.getCodigo());
-            String texto = "Diríjase a la VENTANILLA " + t.getVentanilla();
-            if (t.getLlamadas() == 2) {
-                texto += " (segundo llamado)";
-            }
-            lblVentanilla.setText(texto);
-            Toolkit.getDefaultToolkit().beep();
-            mostrado = t;
-            llamadasMostradas = t.getLlamadas();
+        lblTurno.setText(t.getCodigo());
+        String texto = "Diríjase a la VENTANILLA " + t.getVentanilla();
+        if (t.getLlamadas() == 2) {
+            texto += " (segundo llamado)";
         }
+        lblVentanilla.setText(texto);
     }
 }

@@ -5,6 +5,7 @@ import banco.turnos.modelo.Tramite;
 import banco.turnos.modelo.Turno;
 import banco.turnos.modelo.Usuario;
 import banco.turnos.modelo.Ventanilla;
+import banco.turnos.servicio.Autenticacion;
 import banco.turnos.servicio.GestorTurnos;
 
 import javax.swing.BorderFactory;
@@ -25,6 +26,7 @@ import java.awt.GridLayout;
 public class VentanaPrincipal extends JFrame {
     private final GestorTurnos gestor;
     private final PantallaSala sala;
+    private final Autenticacion autenticacion;
     private final PanelColas panelColas;
 
     private final JButton[] botonesTramite;
@@ -33,14 +35,12 @@ public class VentanaPrincipal extends JFrame {
     private final JLabel[] lblVentanillas = new JLabel[Ventanilla.CANTIDAD];
 
     private final Timer temporizador;
-    private final Runnable alCerrarSesion;
 
-    public VentanaPrincipal(GestorTurnos gestor, PantallaSala sala, Usuario usuario, String titulo,
-                            Runnable alCerrarSesion) {
-        super(titulo);
+    public VentanaPrincipal(GestorTurnos gestor, PantallaSala sala, Autenticacion autenticacion, Usuario usuario) {
+        super("Turnos de la sucursal bancaria");
         this.gestor = gestor;
         this.sala = sala;
-        this.alCerrarSesion = alCerrarSesion;
+        this.autenticacion = autenticacion;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         Tramite[] tramites = gestor.getTramites();
@@ -66,7 +66,7 @@ public class VentanaPrincipal extends JFrame {
         add(crearBarraSesion(usuario), BorderLayout.NORTH);
         add(division, BorderLayout.CENTER);
 
-        gestor.setAlCambiar(this::actualizar);
+        gestor.setAlCambiar(() -> actualizar());
 
         temporizador = new Timer(30000, e -> actualizar());
         temporizador.start();
@@ -88,8 +88,9 @@ public class VentanaPrincipal extends JFrame {
 
     private void cerrarSesion() {
         temporizador.stop();
+        autenticacion.cerrarSesion();
         dispose();
-        alCerrarSesion.run();
+        Aplicacion.abrirSesion(gestor, autenticacion, sala);
     }
 
     private JPanel crearPanelRecepcion(Tramite[] tramites) {
