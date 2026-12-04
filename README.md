@@ -11,10 +11,10 @@ Tecnologías: Java 17, Swing, PostgreSQL (JDBC) y JUnit 5. Las colas se implemen
 ```
 src/main/java/banco/turnos/
 ├── estructuras/   ColaEnlazada, Nodo
-├── modelo/        Turno, Ventanilla, Tramite, Cajero, EstadoTurno
-├── datos/         ConexionBD, TurnoDAO, ConfiguracionDAO, ReporteDAO
-├── servicio/      GestorTurnos
-└── interfaz/      VentanaPrincipal, PanelColas, PantallaSala, PanelConfiguracion, PanelReportes
+├── modelo/        Turno, Ventanilla, Tramite, Cajero, EstadoTurno, Usuario, Rol
+├── datos/         ConexionBD, TurnoDAO, ConfiguracionDAO, ReporteDAO, UsuarioDAO
+├── servicio/      GestorTurnos, Autenticacion
+└── interfaz/      VentanaInicioSesion, VentanaPrincipal, PanelColas, PantallaSala, PanelConfiguracion, PanelReportes
 src/test/java/     pruebas JUnit
 db/                scripts SQL
 docs/              documentación y diagramas
@@ -73,6 +73,18 @@ mvn test
 
 La clase principal es `banco.turnos.interfaz.Aplicacion`. Si no hay conexión con PostgreSQL, el programa permite iniciar con datos de ejemplo en memoria.
 
+### Usuarios de prueba
+
+Al iniciar, el programa solicita usuario y contraseña. Cada rol ve solo sus opciones:
+
+| Usuario | Contraseña | Rol | Opciones |
+|---|---|---|---|
+| `recepcion` | `1234` | Recepcionista | Recepción |
+| `cajero` | `1234` | Cajero | Ventanillas |
+| `gerente` | `1234` | Gerente | Configuración del día y Reportes |
+
+El botón Cerrar sesión vuelve a la ventana de inicio de sesión.
+
 ## Situación de ejemplo
 
-Con los datos de prueba cargados, la cola de pagos tiene P-014 al frente con 22 minutos y la de tarjetas T-005 con 9 minutos. Al seleccionar Llamar siguiente en la ventanilla 3, P-014 sale de la cola, se ubica junto a la ventanilla 3 y se muestra en la pantalla de sala.
+Con los datos de prueba cargados, la cola de pagos tiene P-014 al frente con 22 minutos y la de tarjetas T-005 con 9 minutos. Al iniciar sesión como `cajero` y seleccionar Llamar siguiente en la ventanilla 3, P-014 sale de la cola, se ubica junto a la ventanilla 3 y se muestra en la pantalla de sala.

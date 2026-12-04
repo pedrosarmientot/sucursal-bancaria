@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS turno, ventanilla_tramite, ventanilla, cajero, tramite CASCADE;
+DROP TABLE IF EXISTS turno, ventanilla_tramite, ventanilla, cajero, tramite, usuario CASCADE;
 
 CREATE TABLE tramite (
     codigo             VARCHAR(3)  PRIMARY KEY,
@@ -49,3 +49,10 @@ CREATE TABLE turno (
 CREATE UNIQUE INDEX un_cliente_por_ventanilla
     ON turno (fecha, numero_ventanilla)
     WHERE estado = 'EN_ATENCION';
+
+CREATE TABLE usuario (
+    nombre_usuario   VARCHAR(20) PRIMARY KEY,
+    nombre           VARCHAR(80) NOT NULL,
+    rol              VARCHAR(13) NOT NULL CHECK (rol IN ('RECEPCIONISTA', 'CAJERO', 'GERENTE')),
+    hash_contrasena  CHAR(64)    NOT NULL
+);

@@ -27,6 +27,7 @@ Entidades y relaciones:
 
 - **TURNO es una entidad débil.** Su número (001 a 999) se repite en cada trámite y cada día: P-014 y T-014 tienen el mismo número. Con sus propios atributos no se identifica, por lo que necesita la llave de TRAMITE. Se representa con doble rectángulo y con una saeta en la relación `clasifica`, que es binaria 1 : n y tiene cardinalidad 1 del lado de la entidad regular. Su llave es (codigo del trámite, fecha, numero).
 - Los atributos `hora_llamada`, `hora_fin` y `llamadas` pertenecen a la relación `llama`, porque describen la llamada que hace la ventanilla y no existen mientras el turno está en espera.
+- USUARIO representa a las personas que inician sesión en el sistema (recepcionista, cajero o gerente, según su `rol`). No participa en ninguna relación del negocio: solo se utiliza para la autenticación.
 - Todos los atributos son simples y monovaluados. El código del turno (P-014) no es un atributo, ya que se obtiene del prefijo del trámite y del número.
 
 ## Modelo relacional
@@ -38,12 +39,13 @@ Las llaves primarias aparecen subrayadas y las llaves extranjeras se indican con
 - VENTANILLA (<ins>numero</ins>, codigo_cajero → CAJERO, abierta)
 - VENTANILLA_TRAMITE (<ins>numero_ventanilla</ins> → VENTANILLA, <ins>codigo_tramite</ins> → TRAMITE)
 - TURNO (<ins>id</ins>, fecha, codigo_tramite → TRAMITE, numero, hora_emision, hora_llamada, hora_fin, numero_ventanilla → VENTANILLA, estado, llamadas)
+- USUARIO (<ins>nombre_usuario</ins>, nombre, rol, hash_contrasena)
 
 Paso del diagrama entidad-relación a tablas:
 
 | Elemento del DER | Resultado |
 |---|---|
-| Entidades CAJERO, VENTANILLA y TRAMITE | Una tabla por entidad, con su llave como llave primaria. |
+| Entidades CAJERO, VENTANILLA, TRAMITE y USUARIO | Una tabla por entidad, con su llave como llave primaria. El atributo `contrasena` de USUARIO se guarda como `hash_contrasena`, el resumen SHA-256 de la contraseña. |
 | Relación `atiende` (n : m) | Tabla `ventanilla_tramite`. Su llave combina las llaves de las dos entidades. |
 | Relación `trabaja en` (1 : 1) | Llave extranjera `codigo_cajero` en `ventanilla`, con `UNIQUE`. Admite nulos porque una ventanilla cerrada puede no tener cajero. |
 | Relación `clasifica` (1 : n) | Llave extranjera `codigo_tramite` en `turno`. |
@@ -63,6 +65,7 @@ Dependencias funcionales de cada relación:
 | VENTANILLA | numero → codigo_cajero, abierta<br>codigo_cajero → numero, abierta | numero (primaria), codigo_cajero |
 | VENTANILLA_TRAMITE | no hay atributos fuera de la llave | (numero_ventanilla, codigo_tramite) |
 | TURNO | id → resto de los atributos<br>fecha, codigo_tramite, numero → resto de los atributos | id (primaria), (fecha, codigo_tramite, numero) |
+| USUARIO | nombre_usuario → nombre, rol, hash_contrasena | nombre_usuario |
 
 - **1FN:** todos los valores son atómicos y no hay grupos repetitivos. Los trámites de una ventanilla están en `ventanilla_tramite` y no en una lista dentro de `ventanilla`.
 - **2FN:** en VENTANILLA_TRAMITE, la única tabla con llave primaria compuesta, no hay atributos no llave. En TURNO ningún atributo no llave depende solo de una parte de la llave candidata compuesta. Por ejemplo, `minutos_estimados` depende solo de `codigo_tramite`, y por eso está en TRAMITE y no en TURNO.
@@ -85,6 +88,7 @@ Dependencias funcionales de cada relación:
 | Estados válidos del turno | `CHECK (estado IN (...))` |
 | Orden de las horas | `CHECK (hora_llamada >= hora_emision)`, `CHECK (hora_fin >= hora_llamada)` |
 | Máximo dos llamadas; no presentado tras dos llamadas | `CHECK (llamadas BETWEEN 0 AND 2)`, `CHECK (estado <> 'NO_SE_PRESENTO' OR llamadas = 2)` |
+| Tres roles de usuario | `CHECK (rol IN ('RECEPCIONISTA','CAJERO','GERENTE'))` |
 | Una ventanilla atiende a un solo cliente a la vez | índice único `un_cliente_por_ventanilla` sobre `(fecha, numero_ventanilla)` para los turnos en atención |
 
 Las reglas «un turno no presentado no se reactiva» y «una ventanilla abierta tiene al menos un trámite» se controlan en las clases `Turno` y `GestorTurnos`.
@@ -108,7 +112,7 @@ El script `02_datos_prueba.sql` reproduce la situación del enunciado en la fech
 | 4 | Carlos Díaz | Créditos | atendiendo C-003 |
 | 5 | Rosa Fernández | Tarjetas | cerrada |
 
-Incluye además turnos atendidos del día actual y del anterior para el cálculo de los promedios.
+Incluye además turnos atendidos del día actual y del anterior para el cálculo de los promedios, y tres usuarios, uno por rol: `recepcion`, `cajero` y `gerente`, con contraseña `1234`. La contraseña se guarda con `encode(sha256(...), 'hex')`.
 
 ## Consultas
 

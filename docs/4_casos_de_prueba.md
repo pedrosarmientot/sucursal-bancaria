@@ -30,6 +30,19 @@ Condiciones iniciales (datos de ejemplo a las 10:00):
 | CP-12 | Código del turno | Números 7 y 1000 | Código «P-007»; el número 1000 produce error. | Correcto |
 | CP-13 | Ventanilla sin trámites | Ventanilla 2 abierta, con cajero y sin trámites | Mensaje «La ventanilla 2 no tiene trámites asignados.» | Correcto |
 
+## Casos de uso Autenticar Usuario y Cerrar Sesion
+
+Clase de prueba: [`AutenticacionTest`](../src/test/java/banco/turnos/servicio/AutenticacionTest.java). Usuarios de ejemplo: `recepcion`, `cajero` y `gerente`, con contraseña `1234`.
+
+| Id | Caso | Entrada | Resultado esperado | Resultado obtenido |
+|---|---|---|---|---|
+| CP-14 | Datos correctos | `cajero` / `1234` | Se inicia la sesión con rol Cajero. | Correcto |
+| CP-15 | Contraseña incorrecta | `gerente` / `0000` | Mensaje «Usuario o contraseña incorrectos.»; no hay sesión. | Correcto |
+| CP-16 | Usuario inexistente | `pedro` / `1234` | Mensaje «Usuario o contraseña incorrectos.» | Correcto |
+| CP-17 | Campos vacíos | Usuario y contraseña vacíos | Mensaje «Escriba el usuario y la contraseña.» | Correcto |
+| CP-18 | Cerrar sesión | Iniciar sesión como `recepcion` y cerrar sesión | No queda usuario en sesión. | Correcto |
+| CP-19 | Contraseña cifrada | Resumen de `1234` | Se guarda el resumen SHA-256 y no el texto `1234`. | Correcto |
+
 ## Estructura de datos
 
 Clase de prueba: [`ColaEnlazadaTest`](../src/test/java/banco/turnos/estructuras/ColaEnlazadaTest.java).
@@ -46,4 +59,4 @@ Clase de prueba: [`ColaEnlazadaTest`](../src/test/java/banco/turnos/estructuras/
 | Varios elementos | Encolar P-014, P-015 y P-016 | Se retiran en orden de llegada | Correcto |
 | Varios elementos | `aArreglo()` y `toString()` | «frente -> A -> B -> null» | Correcto |
 
-Resultado de la ejecución: 22 pruebas, 0 fallos.
+Resultado de la ejecución: 28 pruebas, 0 fallos.

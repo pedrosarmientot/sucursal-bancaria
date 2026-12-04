@@ -3,12 +3,18 @@ DELETE FROM ventanilla_tramite;
 DELETE FROM ventanilla;
 DELETE FROM cajero;
 DELETE FROM tramite;
+DELETE FROM usuario;
 
 INSERT INTO tramite (codigo, nombre, prefijo, minutos_estimados, orden) VALUES
     ('DEP', 'Depósitos y extracciones', 'D',  4, 1),
     ('PAG', 'Pagos de servicios',       'P',  5, 2),
     ('TAR', 'Tarjetas magnéticas',      'T',  8, 3),
     ('CRE', 'Créditos',                 'C', 15, 4);
+
+INSERT INTO usuario (nombre_usuario, nombre, rol, hash_contrasena) VALUES
+    ('recepcion', 'Elena Ruiz',   'RECEPCIONISTA', encode(sha256(convert_to('1234', 'UTF8')), 'hex')),
+    ('cajero',    'María Gómez',  'CAJERO',        encode(sha256(convert_to('1234', 'UTF8')), 'hex')),
+    ('gerente',   'Jorge Castro', 'GERENTE',       encode(sha256(convert_to('1234', 'UTF8')), 'hex'));
 
 INSERT INTO cajero (codigo, nombre) VALUES
     ('CJ01', 'Ana Martínez'),

@@ -1,7 +1,9 @@
 package banco.turnos.interfaz;
 
+import banco.turnos.modelo.Rol;
 import banco.turnos.modelo.Tramite;
 import banco.turnos.modelo.Turno;
+import banco.turnos.modelo.Usuario;
 import banco.turnos.modelo.Ventanilla;
 import banco.turnos.servicio.GestorTurnos;
 
@@ -30,33 +32,64 @@ public class VentanaPrincipal extends JFrame {
 
     private final JLabel[] lblVentanillas = new JLabel[Ventanilla.CANTIDAD];
 
-    public VentanaPrincipal(GestorTurnos gestor, PantallaSala sala, String titulo) {
+    private final Timer temporizador;
+    private final Runnable alCerrarSesion;
+
+    public VentanaPrincipal(GestorTurnos gestor, PantallaSala sala, Usuario usuario, String titulo,
+                            Runnable alCerrarSesion) {
         super(titulo);
         this.gestor = gestor;
         this.sala = sala;
+        this.alCerrarSesion = alCerrarSesion;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         Tramite[] tramites = gestor.getTramites();
         botonesTramite = new JButton[tramites.length];
+        JPanel recepcion = crearPanelRecepcion(tramites);
+        JPanel ventanillas = crearPanelVentanillas();
 
         JTabbedPane pestanas = new JTabbedPane();
-        pestanas.addTab("Recepción", crearPanelRecepcion(tramites));
-        pestanas.addTab("Ventanillas", crearPanelVentanillas());
-        pestanas.addTab("Configuración del día", new PanelConfiguracion(gestor));
-        pestanas.addTab("Reportes", new PanelReportes(gestor));
+        if (usuario.getRol() == Rol.RECEPCIONISTA) {
+            pestanas.addTab("Recepción", recepcion);
+        }
+        if (usuario.getRol() == Rol.CAJERO) {
+            pestanas.addTab("Ventanillas", ventanillas);
+        }
+        if (usuario.getRol() == Rol.GERENTE) {
+            pestanas.addTab("Configuración del día", new PanelConfiguracion(gestor));
+            pestanas.addTab("Reportes", new PanelReportes(gestor));
+        }
 
         panelColas = new PanelColas(gestor);
         JSplitPane division = new JSplitPane(JSplitPane.VERTICAL_SPLIT, pestanas, panelColas);
         division.setDividerLocation(330);
-        add(division);
+        add(crearBarraSesion(usuario), BorderLayout.NORTH);
+        add(division, BorderLayout.CENTER);
 
         gestor.setAlCambiar(this::actualizar);
 
-        new Timer(30000, e -> actualizar()).start();
+        temporizador = new Timer(30000, e -> actualizar());
+        temporizador.start();
 
         actualizar();
         setSize(1250, 860);
         setLocationRelativeTo(null);
+    }
+
+    private JPanel crearBarraSesion(Usuario usuario) {
+        JButton cerrar = new JButton("Cerrar sesión");
+        cerrar.addActionListener(e -> cerrarSesion());
+        JPanel barra = new JPanel(new BorderLayout());
+        barra.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        barra.add(new JLabel("Sesión: " + usuario), BorderLayout.WEST);
+        barra.add(cerrar, BorderLayout.EAST);
+        return barra;
+    }
+
+    private void cerrarSesion() {
+        temporizador.stop();
+        dispose();
+        alCerrarSesion.run();
     }
 
     private JPanel crearPanelRecepcion(Tramite[] tramites) {
