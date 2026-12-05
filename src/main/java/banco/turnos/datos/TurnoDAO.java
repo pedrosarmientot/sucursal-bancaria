@@ -54,22 +54,24 @@ public class TurnoDAO {
     }
 
     public Turno[] listarDeHoy(Tramite[] tramites) {
-        String sql = "SELECT * FROM turno WHERE fecha = CURRENT_DATE ORDER BY hora_emision, id";
+        String sql = "SELECT * FROM turno WHERE fecha = ? ORDER BY hora_emision, id";
         ColaEnlazada<Turno> lista = new ColaEnlazada<>();
         try (Connection con = ConexionBD.conectar();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Tramite tramite = ConfiguracionDAO.buscarTramite(tramites, rs.getString("codigo_tramite"));
-                Turno t = new Turno(tramite, rs.getObject("fecha", LocalDate.class),
-                        rs.getInt("numero"), rs.getObject("hora_emision", LocalTime.class));
-                t.cargarDatos(rs.getInt("id"),
-                        rs.getObject("hora_llamada", LocalTime.class),
-                        rs.getObject("hora_fin", LocalTime.class),
-                        rs.getInt("numero_ventanilla"),
-                        EstadoTurno.valueOf(rs.getString("estado")),
-                        rs.getInt("llamadas"));
-                lista.encolar(t);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setObject(1, LocalDate.now());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Tramite tramite = ConfiguracionDAO.buscarTramite(tramites, rs.getString("codigo_tramite"));
+                    Turno t = new Turno(tramite, rs.getObject("fecha", LocalDate.class),
+                            rs.getInt("numero"), rs.getObject("hora_emision", LocalTime.class));
+                    t.cargarDatos(rs.getInt("id"),
+                            rs.getObject("hora_llamada", LocalTime.class),
+                            rs.getObject("hora_fin", LocalTime.class),
+                            rs.getInt("numero_ventanilla"),
+                            EstadoTurno.valueOf(rs.getString("estado")),
+                            rs.getInt("llamadas"));
+                    lista.encolar(t);
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException("No se pudieron leer los turnos: " + e.getMessage(), e);

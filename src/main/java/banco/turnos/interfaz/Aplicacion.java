@@ -6,9 +6,14 @@ import banco.turnos.servicio.Autenticacion;
 import banco.turnos.servicio.GestorTurnos;
 
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 public class Aplicacion {
     public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> iniciar());
+    }
+
+    private static void iniciar() {
         GestorTurnos gestor;
         try {
             gestor = GestorTurnos.cargarDesdeBaseDeDatos();
@@ -19,6 +24,7 @@ public class Aplicacion {
         }
         Autenticacion autenticacion = new Autenticacion(new UsuarioDAO());
         PantallaSala sala = new PantallaSala(gestor);
+        sala.actualizar();
         sala.setVisible(true);
         abrirSesion(gestor, autenticacion, sala);
     }

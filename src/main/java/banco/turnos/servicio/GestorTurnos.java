@@ -17,6 +17,7 @@ public class GestorTurnos {
     private Tramite[] tramites;
     private ColaEnlazada<Turno>[] colas;
     private int[] ultimoNumero;
+    private LocalDate fechaNumeracion = LocalDate.now();
     private Ventanilla[] ventanillas;
     private Cajero[] cajeros;
     private Turno ultimoLlamado;
@@ -63,6 +64,9 @@ public class GestorTurnos {
             colas[i].encolar(t);
         } else if (t.getEstado() == EstadoTurno.EN_ATENCION) {
             ventanillas[t.getVentanilla() - 1].setTurnoActual(t);
+            if (ultimoLlamado == null || t.getHoraLlamada().isAfter(ultimoLlamado.getHoraLlamada())) {
+                ultimoLlamado = t;
+            }
         }
     }
 
@@ -70,13 +74,18 @@ public class GestorTurnos {
         if (tramite == null) {
             throw new IllegalArgumentException("Seleccione el trámite que desea realizar el cliente.");
         }
+        LocalDate hoy = LocalDate.now();
+        if (!hoy.equals(fechaNumeracion)) {
+            fechaNumeracion = hoy;
+            ultimoNumero = new int[tramites.length];
+        }
         int i = indiceDe(tramite);
         int numero = ultimoNumero[i] + 1;
         if (numero > Turno.NUMERO_MAXIMO) {
             throw new IllegalStateException("Se agotaron los turnos de hoy para " + tramite.getNombre()
                     + " (máximo 999).");
         }
-        Turno nuevo = new Turno(tramite, LocalDate.now(), numero, LocalTime.now());
+        Turno nuevo = new Turno(tramite, hoy, numero, LocalTime.now());
         if (turnoDAO != null) {
             turnoDAO.insertar(nuevo);
         }

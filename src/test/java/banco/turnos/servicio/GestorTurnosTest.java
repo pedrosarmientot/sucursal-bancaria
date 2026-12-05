@@ -147,6 +147,12 @@ class GestorTurnosTest {
     }
 
     @Test
+    void cp20_alCargar_elUltimoLlamadoEsElDeLlamadaMasReciente() {
+        assertEquals("D-011", gestor.getUltimoLlamado().getCodigo());
+        assertEquals(1, gestor.getUltimoLlamado().getVentanilla());
+    }
+
+    @Test
     void cp08_errorDeBaseDeDatos_elTurnoSigueEnLaCola() {
         TurnoDAO daoQueFalla = new TurnoDAO() {
             @Override

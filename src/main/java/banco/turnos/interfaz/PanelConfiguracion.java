@@ -44,30 +44,43 @@ public class PanelConfiguracion extends JPanel {
 
         for (int i = 0; i < Ventanilla.CANTIDAD; i++) {
             int numero = i + 1;
-            Ventanilla v = gestor.getVentanilla(numero);
             add(new JLabel("Ventanilla " + numero));
 
             combosCajero[i] = new JComboBox<>();
             combosCajero[i].addItem("(sin cajero)");
             for (Cajero c : gestor.getCajeros()) {
                 combosCajero[i].addItem(c);
-                if (v.getCajero() != null && v.getCajero().getCodigo().equals(c.getCodigo())) {
-                    combosCajero[i].setSelectedItem(c);
-                }
             }
             add(combosCajero[i]);
 
             for (int j = 0; j < tramites.length; j++) {
-                casillasTramite[i][j] = new JCheckBox("", v.atiende(tramites[j]));
+                casillasTramite[i][j] = new JCheckBox();
                 add(casillasTramite[i][j]);
             }
-            casillasAbierta[i] = new JCheckBox("", v.isAbierta());
+            casillasAbierta[i] = new JCheckBox();
             add(casillasAbierta[i]);
 
             JButton guardar = new JButton("Guardar");
             guardar.addActionListener(e -> guardar(numero));
             add(guardar);
+
+            mostrarVentanilla(numero);
         }
+    }
+
+    private void mostrarVentanilla(int numero) {
+        int i = numero - 1;
+        Ventanilla v = gestor.getVentanilla(numero);
+        combosCajero[i].setSelectedIndex(0);
+        for (Cajero c : gestor.getCajeros()) {
+            if (v.getCajero() != null && v.getCajero().getCodigo().equals(c.getCodigo())) {
+                combosCajero[i].setSelectedItem(c);
+            }
+        }
+        for (int j = 0; j < tramites.length; j++) {
+            casillasTramite[i][j].setSelected(v.atiende(tramites[j]));
+        }
+        casillasAbierta[i].setSelected(v.isAbierta());
     }
 
     private void guardar(int numero) {
@@ -87,6 +100,7 @@ public class PanelConfiguracion extends JPanel {
             JOptionPane.showMessageDialog(this, "Se guardó la configuración de la ventanilla " + numero + ".");
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "No se pudo guardar", JOptionPane.WARNING_MESSAGE);
+            mostrarVentanilla(numero);
         }
     }
 }

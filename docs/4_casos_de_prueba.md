@@ -29,6 +29,7 @@ Condiciones iniciales (datos de ejemplo a las 10:00):
 | CP-11 | Emisión de turno | Emitir un turno de pagos | Se crea P-020 al final de la cola; espera estimada 6 x 5 / 2 = 15 min. | Correcto |
 | CP-12 | Código del turno | Números 7 y 1000 | Código "P-007"; el número 1000 produce error. | Correcto |
 | CP-13 | Ventanilla sin trámites | Ventanilla 2 abierta, con cajero y sin trámites | Mensaje "La ventanilla 2 no tiene trámites asignados." | Correcto |
+| CP-20 | Pantalla de sala al iniciar | Cargar los turnos del día | El último turno llamado es D-011 en la ventanilla 1, el de llamada más reciente. | Correcto |
 
 ## Casos de uso Autenticar Usuario y Cerrar Sesion
 
@@ -59,4 +60,4 @@ Clase de prueba: [`ColaEnlazadaTest`](../src/test/java/banco/turnos/estructuras/
 | Varios elementos | Encolar P-014, P-015 y P-016 | Se retiran en orden de llegada | Correcto |
 | Varios elementos | `aArreglo()` y `toString()` | "frente -> A -> B -> null" | Correcto |
 
-Resultado de la ejecución: 28 pruebas, 0 fallos.
+Resultado de la ejecución: 29 pruebas, 0 fallos.
